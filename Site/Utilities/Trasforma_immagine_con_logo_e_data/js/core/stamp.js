@@ -80,7 +80,10 @@
   // Consiglio per chi non vede il luogo, adatto al telefono in uso.
   function platform() {
     const ua = navigator.userAgent || "";
-    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1))
+    if (
+      /iPhone|iPad|iPod/.test(ua) ||
+      (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+    )
       return "ios";
     if (/Android/i.test(ua)) return "android";
     return "desktop";

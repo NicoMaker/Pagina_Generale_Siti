@@ -2,7 +2,17 @@
   "use strict";
   const LS = (global.LS = global.LS || {});
 
-  const IMAGE_EXT = ["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif", "heic", "heif"];
+  const IMAGE_EXT = [
+    "png",
+    "jpg",
+    "jpeg",
+    "webp",
+    "gif",
+    "bmp",
+    "avif",
+    "heic",
+    "heif",
+  ];
   const MIME = {
     png: "image/png",
     jpg: "image/jpeg",
