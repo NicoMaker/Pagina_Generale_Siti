@@ -790,7 +790,7 @@ async function processFiles(files, sourceType) {
       continue;
     }
 
-    const lines = countLines(content);
+    const lines = countLines(content, fileName);
     let folders = parts.slice(0, -1);
     if (folders.length > 0 && folders[0] === sourceName)
       folders = folders.slice(1);
@@ -1131,7 +1131,7 @@ async function processVirtualFiles(virtualFiles, parsed) {
   for (const vf of virtualFiles) {
     const parts = vf.path.split("/").filter(Boolean);
     const fileName = parts[parts.length - 1];
-    const lines = countLines(vf.content);
+    const lines = countLines(vf.content, fileName);
     const folders = parts.slice(0, -1);
 
     let node = branch;
@@ -1619,7 +1619,7 @@ function removeFolder(folderPath) {
 function ricalcola() {
   function recalc(node) {
     for (const f of node.__files__ || []) {
-      f.lines = countLines(f.content);
+      f.lines = countLines(f.content, f.name);
       f.functions = parseFunctions(f.content, f.name);
     }
     for (const k of Object.keys(node).filter((k) => k !== "__files__"))
@@ -1871,7 +1871,7 @@ function collectAllFunctions() {
           .split("\n")
           .slice(fn.startLine - 1, fn.endLine)
           .join("\n");
-        const linesFiltered = countLines(slice);
+        const linesFiltered = countLines(slice, f.name);
         all.push({
           fnName: fn.name,
           kind: fn.kind,
@@ -2315,7 +2315,7 @@ function apriFunzioniModal(file) {
     const fileLines = file.content.split("\n");
     const counted = filtered.map((fn) => {
       const slice = fileLines.slice(fn.startLine - 1, fn.endLine).join("\n");
-      return { ...fn, linesFiltered: countLines(slice) };
+      return { ...fn, linesFiltered: countLines(slice, file.name) };
     });
     // Re-sort by filtered count for accurate bar
     counted.sort((a, b) => b.linesFiltered - a.linesFiltered);
@@ -2364,7 +2364,7 @@ function apriFunzioniModal(file) {
   const fileLines = file.content.split("\n");
   const allCounted = fns.map((fn) => {
     const slice = fileLines.slice(fn.startLine - 1, fn.endLine).join("\n");
-    return countLines(slice);
+    return countLines(slice, file.name);
   });
   const totalFnLines = allCounted.reduce((s, n) => s + n, 0);
   const maxFn = allCounted.length ? Math.max(...allCounted) : 0;

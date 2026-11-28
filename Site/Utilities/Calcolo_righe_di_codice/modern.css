@@ -1,0 +1,239 @@
+/* ============================================================
+   modern.css — restyling UI/UX + responsive completo
+   Caricato DOPO style.css: usa gli stessi token (--bg, --a1…) e li rifinisce.
+   ============================================================ */
+
+:root {
+  --r: 14px;
+  --r-sm: 9px;
+  --gap: clamp(12px, 2vw, 24px);
+  --pad: clamp(14px, 2.4vw, 28px);
+  --fs-base: clamp(14px, 0.35vw + 13px, 16px);
+  --gradient: linear-gradient(135deg, var(--a1), var(--a2));
+  --card-bg: color-mix(in srgb, var(--surf) 82%, transparent);
+  --touch: 44px;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+body {
+  font-size: var(--fs-base);
+  line-height: 1.55;
+  font-family: var(--sans), system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  overflow-x: hidden;
+}
+img, svg, video, canvas { max-width: 100%; height: auto; }
+code, pre, .field-mono { font-family: var(--mono), ui-monospace, monospace; }
+
+/* ── Topbar: vetro + gradiente sul logo ── */
+.topbar {
+  backdrop-filter: saturate(1.6) blur(18px);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px);
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid var(--border2);
+}
+.logo-mark {
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ── Layout fluido ── */
+.layout { min-height: 100dvh; padding-inline: var(--pad); }
+.main { padding: var(--pad); gap: var(--gap); min-width: 0; }
+.content, .panel, .tree-panel { min-width: 0; }
+
+/* ── Card / pannelli ── */
+.panel, .stat-card, .lang-panel, .fn-full-panel {
+  background: var(--card-bg);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease),
+    border-color 0.25s var(--ease);
+}
+.stat-card:hover, .panel:hover {
+  border-color: var(--border3);
+  box-shadow: var(--shadow-md);
+}
+.stat-card:hover { transform: translateY(-2px); }
+.stat-n {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.4rem, 2.4vw + 0.6rem, 2.2rem);
+  letter-spacing: -0.03em;
+}
+
+/* Statistiche: griglia auto-adattiva (1 → 4 colonne senza media query) */
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: var(--gap);
+}
+
+/* ── Dropzone ── */
+.dropzone {
+  border-radius: var(--r);
+  border: 2px dashed var(--border3);
+  background:
+    radial-gradient(120% 120% at 50% 0%, color-mix(in srgb, var(--a1) 10%, transparent), transparent 70%),
+    var(--card-bg);
+  transition: border-color 0.2s, transform 0.2s var(--ease), background 0.2s;
+}
+.dropzone:hover, .dropzone.drag, .dropzone.dragover {
+  border-color: var(--a1);
+  transform: scale(1.01);
+}
+
+/* ── Bottoni ── */
+.btn, .btn-theme, .dl-tab, .ctab {
+  border-radius: var(--r-sm);
+  transition: transform 0.15s var(--ease), box-shadow 0.2s, background 0.2s,
+    border-color 0.2s, color 0.2s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.btn:active:not(:disabled) { transform: translateY(0) scale(0.97); }
+.btn-primary, .btn-import {
+  background: var(--gradient);
+  border-color: transparent;
+  color: #fff;
+}
+
+/* ── Input ── */
+.field-input, .search-box, input[type="text"], input[type="search"], input[type="url"],
+input[type="password"], select {
+  font-size: max(16px, 1em); /* evita lo zoom automatico su iOS */
+  border-radius: var(--r-sm);
+  min-height: 40px;
+}
+
+/* ── Tab ── */
+.content-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.content-tabs::-webkit-scrollbar { display: none; }
+.ctab { scroll-snap-align: start; white-space: nowrap; flex: 0 0 auto; }
+
+/* ── Tabelle: scorrimento orizzontale invece di rompere il layout ── */
+.lang-stats-table-wrap, .fn-full-container, .file-tree-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+/* ── Modali: bottom-sheet su mobile, finestra centrata su desktop ── */
+.modal-backdrop {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.modal, .code-modal, .fn-modal, .dl-sel-modal {
+  border-radius: calc(var(--r) + 4px);
+  max-width: min(960px, calc(100vw - 24px));
+  max-height: min(92dvh, 900px);
+}
+.code-modal-pre { overflow: auto; tab-size: 2; }
+
+/* ── Toast ── */
+.toast {
+  border-radius: 999px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+}
+
+/* ── Accessibilità ── */
+:focus-visible {
+  outline: 2px solid var(--a1);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+::selection { background: color-mix(in srgb, var(--a1) 35%, transparent); }
+* { scrollbar-width: thin; scrollbar-color: var(--border3) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: var(--border3);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* Entrata morbida dei pannelli */
+@media (prefers-reduced-motion: no-preference) {
+  .panel, .stat-card, .lang-panel { animation: mdFadeUp 0.45s var(--ease) both; }
+  @keyframes mdFadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+/* Mobile */
+@media (max-width: 768px) {
+  .btn, .btn-theme, .ctab, .dl-tab, .modal-close, .btn-hamburger {
+    min-height: var(--touch);
+  }
+  .btn-row, .header-btns, .btn-row > * { flex-wrap: wrap; }
+  .modal-footer { flex-direction: column-reverse; gap: 8px; }
+  .modal-footer .btn { width: 100%; justify-content: center; }
+
+  /* Modali a tutto schermo come bottom-sheet */
+  .modal-backdrop { align-items: flex-end; padding: 0; }
+  .modal, .code-modal, .fn-modal, .dl-sel-modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: 94dvh;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    animation: mdSheetUp 0.3s var(--ease);
+  }
+  @keyframes mdSheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .fth-hide-md, .fth-hide-sm { display: none; }
+  .toast { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); text-align: center; }
+}
+
+/* Telefoni piccoli */
+@media (max-width: 380px) {
+  :root { --pad: 10px; --gap: 10px; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .logo-mark { font-size: 1rem; }
+}
+
+/* Schermi molto larghi: contenuto centrato e leggibile */
+@media (min-width: 1700px) {
+  .main { max-width: 1680px; margin-inline: auto; }
+}
+
+/* Orientamento orizzontale basso (telefono girato) */
+@media (max-height: 480px) and (orientation: landscape) {
+  .modal, .code-modal, .fn-modal, .dl-sel-modal { max-height: 100dvh; border-radius: 0; }
+}
+
+/* Stampa */
+@media print {
+  .topbar, .sidebar, .toast, .modal-backdrop, .btn { display: none !important; }
+  body { background: #fff; color: #000; }
+}
