@@ -162,5 +162,36 @@
     });
   }
 
-  LS.geo = { ensure, autoResolve, lookup };
+  // Posizione attuale del dispositivo, come nome del luogo (o coordinate se non lo trova).
+  function locate() {
+    return new Promise((resolve, reject) => {
+      if (!navigator.geolocation) {
+        reject(new Error("Questo browser non può dare la posizione."));
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const g = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+          try {
+            const r = await lookup(g);
+            resolve(r.label || LS.stamp.fmtCoords(g));
+          } catch (e) {
+            resolve(LS.stamp.fmtCoords(g));
+          }
+        },
+        (err) => {
+          reject(
+            new Error(
+              err && err.code === 1
+                ? "Posizione non consentita: dai il permesso al browser."
+                : "Non riesco a ottenere la posizione (serve un sito https).",
+            ),
+          );
+        },
+        { enableHighAccuracy: false, timeout: 15000, maximumAge: 60000 },
+      );
+    });
+  }
+
+  LS.geo = { ensure, autoResolve, lookup, locate };
 })(window);

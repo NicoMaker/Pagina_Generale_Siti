@@ -66,6 +66,12 @@
     infoLookup: function (s) {
       return s.infoPlace;
     },
+    manualPlace: function (s) {
+      return s.infoPlace;
+    },
+    infoFileDate: function (s) {
+      return s.infoDate;
+    },
     infoPosition: function (s) {
       return s.infoEnabled;
     },
@@ -83,7 +89,7 @@
         return `<button type="button" class="pos" role="radio" data-pos="${i}" aria-label="${l}" title="${l}"><span></span></button>`;
       }).join("");
 
-      this.innerHTML = `<section class="card"><div class="card__head"><h2>Cosa mettere sulle foto</h2></div><div class="choice" role="group" aria-label="Elementi da scrivere sulle foto">${choice("logoEnabled", "Logo")}${choice("infoDate", "Data")}${choice("infoPlace", "Luogo")}</div>${toggle("infoTime", "Aggiungi anche l’ora")}<div class="presets" role="group" aria-label="Combinazioni rapide">${PRESETS.map((p) => `<button type="button" class="chip" data-preset="${p.slice(1).join(",")}">${p[0]}</button>`).join("")}</div><small data-empty-hint hidden>Scegli almeno una cosa da mettere sulle foto.</small><small>Data e luogo vengono letti dai dati EXIF: le foto senza EXIF non avranno testo.</small></section><section class="card" data-section="logo"><div class="card__head"><h2>Posizione del logo</h2></div><div class="field" data-field="position"><div class="pos-grid" role="radiogroup" aria-label="Posizione del logo">${grid}</div></div>${toggle("tile", "Mosaico su tutta l’immagine", "Ripete il logo in diagonale, utile come filigrana")}${slider("size", "Dimensione", 5, 60, 1, "%")}${slider("opacity", "Opacità", 10, 100, 1, "%")}${slider("margin", "Distanza dal bordo", 0, 15, 0.5, "%")}${slider("gap", "Spazio tra i loghi", 0, 300, 5, "%")}${slider("rotation", "Rotazione", -45, 45, 1, "°")}${toggle("shadow", "Ombra morbida", "Aiuta su sfondi chiari o molto vari")}</section><section class="card" data-section="info"><div class="card__head"><h2>Testo su data e luogo</h2></div>${toggle("infoLookup", "Cerca il nome del luogo online", "Invia le coordinate a OpenStreetMap. Se spento scrive le coordinate.")}${select(
+      this.innerHTML = `<section class="card"><div class="card__head"><h2>Cosa mettere sulle foto</h2></div><div class="choice" role="group" aria-label="Elementi da scrivere sulle foto">${choice("logoEnabled", "Logo")}${choice("infoDate", "Data")}${choice("infoPlace", "Luogo")}</div>${toggle("infoTime", "Aggiungi anche l’ora")}<div class="presets" role="group" aria-label="Combinazioni rapide">${PRESETS.map((p) => `<button type="button" class="chip" data-preset="${p.slice(1).join(",")}">${p[0]}</button>`).join("")}</div><small data-empty-hint hidden>Scegli almeno una cosa da mettere sulle foto.</small><small>Data e luogo vengono letti dalla foto. Se il telefono li ha tolti, puoi scriverli a mano qui sotto.</small></section><section class="card" data-section="logo"><div class="card__head"><h2>Posizione del logo</h2></div><div class="field" data-field="position"><div class="pos-grid" role="radiogroup" aria-label="Posizione del logo">${grid}</div></div>${toggle("tile", "Mosaico su tutta l’immagine", "Ripete il logo in diagonale, utile come filigrana")}${slider("size", "Dimensione", 5, 60, 1, "%")}${slider("opacity", "Opacità", 10, 100, 1, "%")}${slider("margin", "Distanza dal bordo", 0, 15, 0.5, "%")}${slider("gap", "Spazio tra i loghi", 0, 300, 5, "%")}${slider("rotation", "Rotazione", -45, 45, 1, "°")}${toggle("shadow", "Ombra morbida", "Aiuta su sfondi chiari o molto vari")}</section><section class="card" data-section="info"><div class="card__head"><h2>Testo su data e luogo</h2></div>${toggle("infoLookup", "Cerca il nome del luogo online", "Invia le coordinate a OpenStreetMap. Se spento scrive le coordinate.")}<div class="field" data-field="manualPlace"><label for="s-manualPlace">Luogo scritto a mano</label><div class="inline"><input id="s-manualPlace" type="text" class="input" data-key="manualPlace" maxlength="80" placeholder="Es. Roma, Lazio" autocomplete="off"><button class="btn btn--sm" type="button" data-locate>Usa la mia posizione</button></div><small>Viene scritto solo sulle foto che non hanno il luogo (succede con le foto scelte dalla galleria del telefono).</small></div>${toggle("infoFileDate", "Se manca la data, usa quella del file", "Utile se il telefono ha tolto anche la data. Può non essere il giorno dello scatto.")}${select(
         "infoPosition",
         "Dove scriverla",
         [
@@ -123,6 +129,25 @@
           LS.store.updateSettings({ position: Number(pos.dataset.pos) });
         if (e.target.closest && e.target.closest("[data-reset]"))
           LS.store.resetSettings();
+        const loc = e.target.closest && e.target.closest("[data-locate]");
+        if (loc && !loc.disabled) {
+          const old = loc.textContent;
+          loc.disabled = true;
+          loc.textContent = "Cerco…";
+          LS.geo
+            .locate()
+            .then((label) => {
+              LS.store.updateSettings({ manualPlace: label });
+              LS.toast(`Luogo impostato: ${label}`, "success");
+            })
+            .catch((err) => {
+              LS.toast(err.message, "error");
+            })
+            .then(() => {
+              loc.disabled = false;
+              loc.textContent = old;
+            });
+        }
         const preset = e.target.closest && e.target.closest("[data-preset]");
         if (preset) {
           const [logo, date, place] = preset.dataset.preset

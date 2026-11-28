@@ -2,7 +2,7 @@
   "use strict";
   const LS = (global.LS = global.LS || {});
 
-  const IMAGE_EXT = ["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif"];
+  const IMAGE_EXT = ["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif", "heic", "heif"];
   const MIME = {
     png: "image/png",
     jpg: "image/jpeg",
@@ -11,6 +11,8 @@
     gif: "image/gif",
     bmp: "image/bmp",
     avif: "image/avif",
+    heic: "image/heic",
+    heif: "image/heif",
   };
 
   function uid() {
@@ -87,10 +89,10 @@
   }
 
   // Notifiche: i componenti ascoltano l'evento, il core non dipende dall'interfaccia.
-  function toast(message, type) {
+  function toast(message, type, ms) {
     document.dispatchEvent(
       new CustomEvent("ls:toast", {
-        detail: { message, type: type || "info" },
+        detail: { message, type: type || "info", ms: ms || 0 },
       }),
     );
   }

@@ -20,6 +20,8 @@
     infoTime: true,
     infoPlace: true,
     infoLookup: true, // cerca il nome del luogo online (OpenStreetMap)
+    manualPlace: "", // luogo scritto a mano, per le foto senza GPS (non viene salvato)
+    infoFileDate: false, // se manca la data nella foto, usa la data del file
     infoPosition: "auto",
     infoSize: 3.2, // % del lato minore
     infoOpacity: 85, // %
@@ -49,6 +51,7 @@
         }
         // Vecchio testo predefinito (1.8%) troppo piccolo: passa alla nuova dimensione.
         if (saved.infoSize === 1.8) delete saved.infoSize;
+        delete saved.manualPlace;
         return normalize(Object.assign({}, DEFAULTS, saved));
       }
     } catch (e) {}
@@ -56,7 +59,9 @@
   }
   function saveSettings() {
     try {
-      localStorage.setItem("ls-settings", JSON.stringify(state.settings));
+      const copy = Object.assign({}, state.settings);
+      delete copy.manualPlace; // è legato alle foto di adesso: non va ricordato
+      localStorage.setItem("ls-settings", JSON.stringify(copy));
     } catch (e) {}
   }
 

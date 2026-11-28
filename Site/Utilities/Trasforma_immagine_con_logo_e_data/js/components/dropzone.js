@@ -34,14 +34,16 @@
         '<button class="btn btn--primary" type="button" data-images>Scegli immagini</button>' +
         '<button class="btn" type="button" data-zip>Scegli uno ZIP</button>' +
         '<button class="btn btn--ghost" type="button" data-folder>Scegli una cartella</button>' +
+        '<button class="btn btn--files" type="button" data-files>Scegli da File (con luogo)</button>' +
         "</div>" +
-        '<small class="drop__note">JPG · PNG · WebP · GIF · BMP · AVIF</small>' +
-        '<small class="drop__note drop__tip">Su telefono, per leggere il luogo, scegli le foto da File / Sfoglia (non dalla galleria).</small>' +
+        '<small class="drop__note">JPG · PNG · WebP · HEIC · GIF · BMP · AVIF</small>' +
+        '<small class="drop__note drop__tip" data-tip></small>' +
         '<div class="drop__loading" role="status" aria-live="polite"><span class="drop__spinner"></span>' +
         "<div><strong data-load-label>Carico le immagini…</strong><br><small data-load-count></small></div><i><b data-load-bar></b></i></div>" +
         '<input type="file" hidden multiple accept="image/*,application/octet-stream" data-in-images>' +
         '<input type="file" hidden multiple accept=".zip,application/zip,application/x-zip-compressed" data-in-zip>' +
         '<input type="file" hidden webkitdirectory data-in-folder>' +
+        '<input type="file" hidden multiple data-in-files>' +
         "</section>" +
         '<div class="drop-overlay" aria-hidden="true"><span>Rilascia per aggiungere le foto</span></div>';
 
@@ -58,6 +60,15 @@
       bind("[data-images]", "[data-in-images]");
       bind("[data-zip]", "[data-in-zip]");
       bind("[data-folder]", "[data-in-folder]");
+      // Senza filtro "immagini" Android apre l'elenco file (non il selettore foto) e la foto arriva intera, con il luogo.
+      bind("[data-files]", "[data-in-files]");
+      const tip = this.$("[data-tip]");
+      const os = LS.stamp.platform();
+      tip.textContent =
+        os === "ios"
+          ? "iPhone: per avere il luogo, nella finestra delle foto tocca «Opzioni» in basso e attiva «Posizione»."
+          : "Android: la galleria toglie il luogo dalle foto. Usa «Scegli da File» e cerca le foto in DCIM/Camera.";
+      this.classList.add(`os-${os}`);
     }
 
     mounted() {

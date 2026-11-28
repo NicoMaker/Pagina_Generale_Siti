@@ -2,7 +2,7 @@
   "use strict";
   const LS = (global.LS = global.LS || {});
 
-  // Lettore EXIF minimale (JPEG, PNG eXIf, WebP): data di scatto e coordinate GPS.
+  // Lettore EXIF minimale (JPEG, PNG eXIf, WebP, HEIC/HEIF/AVIF): data di scatto e coordinate GPS.
 
   function findTiff(buf) {
     const dv = new DataView(buf),
@@ -150,11 +150,12 @@
 
       if (ifd0[0x8825]) {
         const gps = readIFD(u32(ifd0[0x8825].off));
-        if (gps[2] && gps[4] && gps[2].count >= 3 && gps[4].count >= 3) {
-          const la = rationals(gps[2], 3),
-            lo = rationals(gps[4], 3);
-          let lat = la[0] + la[1] / 60 + la[2] / 3600;
-          let lon = lo[0] + lo[1] / 60 + lo[2] / 3600;
+        if (gps[2] && gps[4] && gps[2].count >= 1 && gps[4].count >= 1) {
+          // Di solito gradi, minuti, secondi; alcune app scrivono solo gradi o gradi + minuti.
+          const la = rationals(gps[2], Math.min(3, gps[2].count)),
+            lo = rationals(gps[4], Math.min(3, gps[4].count));
+          let lat = la[0] + (la[1] || 0) / 60 + (la[2] || 0) / 3600;
+          let lon = lo[0] + (lo[1] || 0) / 60 + (lo[2] || 0) / 3600;
           if ((str(gps[1]) || "N").toUpperCase().charAt(0) === "S") lat = -lat;
           if ((str(gps[3]) || "E").toUpperCase().charAt(0) === "W") lon = -lon;
           const valid =
@@ -169,13 +170,152 @@
     return result;
   }
 
-  // Legge solo l'inizio del file: l'EXIF sta sempre nei primi blocchi.
+  // ---------- HEIC / HEIF / AVIF (iPhone e Android recenti) ----------
+  // Il blocco Exif sta dentro un "item" del contenitore ISO: si cerca in iinf/iloc dove si trova.
+  const T_EXIF = 0x45786966;
+  function readN(dv, p, n) {
+    let v = 0;
+    for (let i = 0; i < n; i++) v = v * 256 + dv.getUint8(p + i);
+    return v;
+  }
+  function boxSize(dv, p, end) {
+    let size = dv.getUint32(p),
+      hdr = 8;
+    if (size === 1) {
+      if (p + 16 > end) return null;
+      size = dv.getUint32(p + 8) * 4294967296 + dv.getUint32(p + 12);
+      hdr = 16;
+    } else if (size === 0) size = end - p;
+    return size < hdr ? null : { size, hdr };
+  }
+  function isIsoBmff(dv) {
+    return dv.byteLength > 12 && dv.getUint32(4) === 0x66747970; // "ftyp"
+  }
+
+  async function readIso(blob, head) {
+    let buf = head,
+      dv = new DataView(buf);
+    let p = 0,
+      meta = null;
+    while (p + 8 <= dv.byteLength) {
+      const b = boxSize(dv, p, blob.size);
+      if (!b) break;
+      if (dv.getUint32(p + 4) === 0x6d657461) {
+        // "meta"
+        meta = { start: p + b.hdr + 4, end: p + b.size };
+        break;
+      }
+      p += b.size;
+    }
+    if (!meta || meta.end - meta.start > 32 * 1024 * 1024) return null;
+    if (meta.end > buf.byteLength) {
+      buf = await blob.slice(0, meta.end).arrayBuffer();
+      dv = new DataView(buf);
+    }
+    const end = Math.min(meta.end, dv.byteLength);
+
+    let exifId = null,
+      locs = null;
+    let c = meta.start;
+    while (c + 8 <= end) {
+      const b = boxSize(dv, c, end);
+      if (!b) break;
+      const type = dv.getUint32(c + 4);
+      const bodyEnd = Math.min(end, c + b.size);
+
+      if (type === 0x69696e66) {
+        // "iinf": elenco degli item
+        const ver = dv.getUint8(c + b.hdr);
+        let q = c + b.hdr + 4 + (ver === 0 ? 2 : 4);
+        while (q + 8 <= bodyEnd) {
+          const ib = boxSize(dv, q, bodyEnd);
+          if (!ib) break;
+          if (dv.getUint32(q + 4) === 0x696e6665) {
+            // "infe"
+            const iv = dv.getUint8(q + ib.hdr);
+            const o = q + ib.hdr + 4;
+            if (iv === 2 && o + 8 <= bodyEnd) {
+              if (dv.getUint32(o + 4) === T_EXIF) exifId = dv.getUint16(o);
+            } else if (iv === 3 && o + 10 <= bodyEnd) {
+              if (dv.getUint32(o + 6) === T_EXIF) exifId = dv.getUint32(o);
+            }
+          }
+          q += ib.size;
+        }
+      } else if (type === 0x696c6f63) {
+        // "iloc": dove stanno i dati di ogni item
+        const ver = dv.getUint8(c + b.hdr);
+        let q = c + b.hdr + 4;
+        const offSize = dv.getUint8(q) >> 4,
+          lenSize = dv.getUint8(q) & 15;
+        const baseSize = dv.getUint8(q + 1) >> 4,
+          idxSize = ver === 1 || ver === 2 ? dv.getUint8(q + 1) & 15 : 0;
+        q += 2;
+        let count;
+        if (ver < 2) {
+          count = dv.getUint16(q);
+          q += 2;
+        } else {
+          count = dv.getUint32(q);
+          q += 4;
+        }
+        locs = {};
+        for (let i = 0; i < count && q < bodyEnd; i++) {
+          let id;
+          if (ver < 2) {
+            id = dv.getUint16(q);
+            q += 2;
+          } else {
+            id = dv.getUint32(q);
+            q += 4;
+          }
+          let method = 0;
+          if (ver === 1 || ver === 2) {
+            method = dv.getUint16(q) & 15;
+            q += 2;
+          }
+          q += 2; // data_reference_index
+          const base = readN(dv, q, baseSize);
+          q += baseSize;
+          const ext = dv.getUint16(q);
+          q += 2;
+          let first = null;
+          for (let k = 0; k < ext; k++) {
+            q += idxSize;
+            const off = readN(dv, q, offSize);
+            q += offSize;
+            const len = readN(dv, q, lenSize);
+            q += lenSize;
+            if (!first) first = { off: base + off, len };
+          }
+          if (first && method === 0) locs[id] = first;
+        }
+      }
+      c += b.size;
+    }
+
+    const loc = exifId !== null && locs && locs[exifId];
+    if (!loc || loc.len < 12 || loc.len > 8 * 1024 * 1024) return null;
+    const eb = await blob.slice(loc.off, loc.off + loc.len).arrayBuffer();
+    const edv = new DataView(eb);
+    // I primi 4 byte dicono a che distanza (dopo di loro) comincia l'intestazione TIFF.
+    return parseTiff(edv, 4 + edv.getUint32(0));
+  }
+
+  // Legge solo l'inizio del file: l'EXIF sta nei primi blocchi.
   async function read(blob) {
-    const slice = blob.slice(0, 4 * 1024 * 1024);
-    const buf = await slice.arrayBuffer();
-    const found = findTiff(buf);
-    if (!found) return null;
-    const data = parseTiff(found.dv, found.start);
+    const head = await blob.slice(0, 4 * 1024 * 1024).arrayBuffer();
+    let data = null;
+    if (isIsoBmff(new DataView(head))) {
+      try {
+        data = await readIso(blob, head);
+      } catch (err) {
+        data = null;
+      }
+    } else {
+      const found = findTiff(head);
+      if (found) data = parseTiff(found.dv, found.start);
+    }
     if (!data || (!data.date && !data.gps)) return null;
     return data;
   }

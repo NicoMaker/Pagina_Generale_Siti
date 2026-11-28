@@ -92,6 +92,7 @@
             blob: new Blob([raw], { type: U.MIME[U.extOf(fn)] }),
             path: n,
             name: fn,
+            modified: z.date,
           });
         }
       } else if (U.isImageName(file.name)) {
@@ -103,10 +104,41 @@
     return { list, skipped };
   }
 
+  // ---------- Data dal nome o dal file (se la foto non ha EXIF) ----------
+  // IMG_20240315_123456.jpg, PXL_20240315_..., Screenshot_2024-03-15-12-34-56, IMG-20240315-WA0001
+  function dateFromName(name) {
+    const m =
+      /(?:^|[^0-9])((?:19|20)\d{2})[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])(?:[-_ T.]?([01]\d|2[0-3])[-_.:]?([0-5]\d)[-_.:]?([0-5]\d)\d{0,3})?(?:[^0-9]|$)/.exec(
+        String(name),
+      );
+    if (!m || +m[1] > new Date().getFullYear() + 1) return null;
+    return {
+      y: +m[1],
+      mo: +m[2],
+      d: +m[3],
+      h: m[4] === undefined ? null : +m[4],
+      mi: m[5] === undefined ? 0 : +m[5],
+      s: m[6] === undefined ? 0 : +m[6],
+    };
+  }
+  function dateFromTime(ms) {
+    if (!ms || !isFinite(ms)) return null;
+    const d = new Date(ms);
+    return {
+      y: d.getFullYear(),
+      mo: d.getMonth() + 1,
+      d: d.getDate(),
+      h: d.getHours(),
+      mi: d.getMinutes(),
+      s: d.getSeconds(),
+    };
+  }
+
   // ---------- Creazione degli elementi ----------
   async function loadItems(list, onProgress) {
     const items = [];
-    let failed = 0;
+    let failed = 0,
+      failedHeic = 0;
     for (let i = 0; i < list.length; i++) {
       const blob = list[i].blob;
       const url = URL.createObjectURL(blob);
@@ -122,6 +154,8 @@
         } catch (e) {
           exif = null;
         }
+        const modified =
+          blob.lastModified || (list[i].modified && +list[i].modified) || 0;
         items.push({
           id: U.uid(),
           name: list[i].name,
@@ -135,18 +169,21 @@
           thumb,
           stats,
           exif,
+          nameDate: dateFromName(list[i].name),
+          fileDate: dateFromTime(modified),
           selected: false,
           place: null,
           placeDone: false,
         });
       } catch (e) {
         failed++;
+        if (/^(heic|heif)$/.test(U.extOf(list[i].name))) failedHeic++;
         URL.revokeObjectURL(url);
       }
       if (onProgress) onProgress(i + 1, list.length);
       if (i % 3 === 2) await U.sleep(0);
     }
-    return { items, failed };
+    return { items, failed, failedHeic };
   }
 
   LS.loader = {

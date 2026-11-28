@@ -221,3 +221,16 @@ body.is-dragging .drop {
     display: block;
   }
 }
+
+/* "Scegli da File": serve solo sul telefono, dove la galleria toglie il luogo dalle foto */
+.btn--files {
+  display: none;
+}
+@media (pointer: coarse) {
+  .btn--files {
+    display: inline-flex;
+  }
+}
+ls-dropzone.os-desktop .drop__tip {
+  display: none !important;
+}

@@ -266,3 +266,17 @@ ls-logo-panel.is-off {
     min-height: 36px;
   }
 }
+
+.inline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.inline .input {
+  flex: 1;
+  min-width: 0;
+}
+.inline .btn {
+  flex: none;
+  white-space: nowrap;
+}

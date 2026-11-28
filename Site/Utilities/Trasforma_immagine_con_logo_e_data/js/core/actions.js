@@ -64,15 +64,23 @@
         store.addImages(loaded.items);
 
         if (loaded.items.length) {
-          const withInfo = loaded.items.filter((i) => {
-            return i.exif;
+          const st = store.state.settings;
+          const noPlace = loaded.items.filter((i) => {
+            return !(i.exif && i.exif.gps);
           }).length;
-          let msg = `Aggiunte ${plural(loaded.items.length, "immagine", "immagini")}.`;
-          if (withInfo === 0) msg += " Nessuna ha dati EXIF di data o luogo.";
-          LS.toast(msg, "success");
+          LS.toast(
+            `Aggiunte ${plural(loaded.items.length, "immagine", "immagini")}.`,
+            "success",
+          );
+          if (noPlace && st.infoPlace && !LS.stamp.manualOf(st))
+            LS.toast(
+              `${plural(noPlace, "foto senza luogo", "foto senza luogo")}. ${LS.stamp.missingHint()}`,
+              "info",
+              12000,
+            );
         } else if (!res.list.length) {
           LS.toast(
-            "Non ho trovato immagini (JPG, PNG, WebP, GIF, BMP, AVIF).",
+            "Non ho trovato immagini (JPG, PNG, WebP, HEIC, GIF, BMP, AVIF).",
             "error",
           );
         }
@@ -83,7 +91,10 @@
           );
         if (loaded.failed)
           LS.toast(
-            `${plural(loaded.failed, "file non leggibile", "file non leggibili")}.`,
+            `${plural(loaded.failed, "file non leggibile", "file non leggibili")}.` +
+              (loaded.failedHeic
+                ? " Le foto HEIC non si aprono su questo browser: salvale o condividile come JPG."
+                : ""),
             "error",
           );
       });

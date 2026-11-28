@@ -52,12 +52,12 @@
       );
 
       const info = this.$("[data-info]");
-      const text = LS.stamp.summary(it);
-      const e = it.exif;
+      const text = LS.stamp.summary(it, st.settings);
+      const i = LS.stamp.infoOf(it, st.settings);
       info.textContent =
-        text && e && e.date && !e.gps
-          ? `${text} · posizione assente (il telefono l’ha tolta: scegli la foto da File/Sfoglia)`
-          : text || "Nessun dato EXIF di data o luogo";
+        text && !i.gps && !i.manual
+          ? `${text} · senza luogo (il telefono l’ha tolto: scrivilo a mano nelle impostazioni)`
+          : text || "Nessun dato di data o luogo";
       info.classList.toggle("is-empty", !text);
     }
 
