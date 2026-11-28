@@ -7,8 +7,20 @@
 const CS = {
   c: { line: ["//"], block: [["/*", "*/"]] },
   hash: { line: ["#"], block: [] },
-  py: { line: ["#"], block: [['"""', '"""'], ["'''", "'''"]] },
-  dash: { line: ["--"], block: [["--[[", "]]"], ["{-", "-}"]] },
+  py: {
+    line: ["#"],
+    block: [
+      ['"""', '"""'],
+      ["'''", "'''"],
+    ],
+  },
+  dash: {
+    line: ["--"],
+    block: [
+      ["--[[", "]]"],
+      ["{-", "-}"],
+    ],
+  },
   sql: { line: ["--"], block: [["/*", "*/"]] },
   html: { line: [], block: [["<!--", "-->"]] },
   pct: { line: ["%"], block: [] },
@@ -26,10 +38,17 @@ const CS = {
 
 // estensione → famiglia (le estensioni non elencate usano il fallback "auto")
 const EXT_SYNTAX = {};
-const addExt = (fam, list) => list.split(" ").forEach((e) => (EXT_SYNTAX[e] = CS[fam]));
-addExt("c", "js jsx mjs cjs ts tsx mts cts java kt kts scala sc groovy gradle c h cc cpp cxx hh hpp hxx cu cuh ino cs fs go rs swift dart php m mm sol zig d v odin proto glsl hlsl wgsl css scss less styl jsonc json5 gd apex cls trigger vue svelte as hx tf hcl cr nim mojo gleam");
+const addExt = (fam, list) =>
+  list.split(" ").forEach((e) => (EXT_SYNTAX[e] = CS[fam]));
+addExt(
+  "c",
+  "js jsx mjs cjs ts tsx mts cts java kt kts scala sc groovy gradle c h cc cpp cxx hh hpp hxx cu cuh ino cs fs go rs swift dart php m mm sol zig d v odin proto glsl hlsl wgsl css scss less styl jsonc json5 gd apex cls trigger vue svelte as hx tf hcl cr nim mojo gleam",
+);
 addExt("py", "py pyw pyi pyx rpy");
-addExt("hash", "sh bash zsh fish ksh csh yml yaml toml ini conf cfg properties dockerfile makefile mk cmake r R jl ex exs cr nim pl pm tcl ps1 psm1 awk sed rkt");
+addExt(
+  "hash",
+  "sh bash zsh fish ksh csh yml yaml toml ini conf cfg properties dockerfile makefile mk cmake r R jl ex exs cr nim pl pm tcl ps1 psm1 awk sed rkt",
+);
 addExt("ruby", "rb rake gemspec ru");
 addExt("perl", "pl pm pod");
 addExt("dash", "lua luau hs lhs elm purs");
@@ -102,7 +121,9 @@ function countLines(content, fileName) {
       }
       if (!hit) break;
       // un marcatore di riga prima del blocco annulla il blocco
-      const lineIdx = Math.min(...syn.line.map((m) => (t.indexOf(m) + 1 || Infinity) - 1));
+      const lineIdx = Math.min(
+        ...syn.line.map((m) => (t.indexOf(m) + 1 || Infinity) - 1),
+      );
       if (lineIdx < hit.i) break;
       const end = t.indexOf(hit.c, hit.i + hit.o.length);
       if (end === -1) {
@@ -130,9 +151,22 @@ function countLines(content, fileName) {
  */
 function parseFunctionsGeneric(lines) {
   const out = [];
-  const kw = /^\s*(?:(?:public|private|protected|static|async|export|pub|final|override|inline|extern|const)\s+)*(?:function|def|defun|defn|fn|func|fun|sub|proc|procedure|method|lambda|let rec|define)\s+\*?([A-Za-z_][\w$?!.:-]*)/;
-  const cLike = /^\s*(?:[A-Za-z_][\w<>\[\]*&:,\s]*?\s+)+\**([A-Za-z_]\w*)\s*\([^;{}]*\)?\s*(?:const\s*)?(?:\{|$)/;
-  const skip = new Set(["if", "for", "while", "switch", "catch", "else", "return", "sizeof", "when", "elif"]);
+  const kw =
+    /^\s*(?:(?:public|private|protected|static|async|export|pub|final|override|inline|extern|const)\s+)*(?:function|def|defun|defn|fn|func|fun|sub|proc|procedure|method|lambda|let rec|define)\s+\*?([A-Za-z_][\w$?!.:-]*)/;
+  const cLike =
+    /^\s*(?:[A-Za-z_][\w<>\[\]*&:,\s]*?\s+)+\**([A-Za-z_]\w*)\s*\([^;{}]*\)?\s*(?:const\s*)?(?:\{|$)/;
+  const skip = new Set([
+    "if",
+    "for",
+    "while",
+    "switch",
+    "catch",
+    "else",
+    "return",
+    "sizeof",
+    "when",
+    "elif",
+  ]);
 
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(kw) || lines[i].match(cLike);
@@ -143,15 +177,32 @@ function parseFunctionsGeneric(lines) {
     let opened = false;
     for (let j = i; j < lines.length; j++) {
       for (const ch of lines[j]) {
-        if (ch === "{") { depth++; opened = true; }
-        else if (ch === "}") depth--;
+        if (ch === "{") {
+          depth++;
+          opened = true;
+        } else if (ch === "}") depth--;
       }
       end = j;
       if (opened && depth <= 0) break;
-      if (!opened && j > i && lines[j].trim() && lines[j].match(/^\s*/)[0].length <= indent && !/^\s*(end|\))/.test(lines[j])) { end = j - 1; break; }
+      if (
+        !opened &&
+        j > i &&
+        lines[j].trim() &&
+        lines[j].match(/^\s*/)[0].length <= indent &&
+        !/^\s*(end|\))/.test(lines[j])
+      ) {
+        end = j - 1;
+        break;
+      }
       if (j - i > 400) break;
     }
-    out.push({ name: m[1], kind: "function", startLine: i + 1, endLine: end + 1, lines: end - i + 1 });
+    out.push({
+      name: m[1],
+      kind: "function",
+      startLine: i + 1,
+      endLine: end + 1,
+      lines: end - i + 1,
+    });
     i = Math.max(i, end);
   }
   return out;
@@ -161,12 +212,28 @@ function parseFunctionsGeneric(lines) {
 (function patchParser() {
   if (typeof parseFunctions !== "function") return;
   const original = parseFunctions;
-  const skipExt = new Set(["json", "md", "txt", "csv", "html", "css", "xml", "yml", "yaml", "lock", "svg"]);
+  const skipExt = new Set([
+    "json",
+    "md",
+    "txt",
+    "csv",
+    "html",
+    "css",
+    "xml",
+    "yml",
+    "yaml",
+    "lock",
+    "svg",
+  ]);
   globalThis.parseFunctions = function (content, filename) {
     const res = original(content, filename);
     if (res && res.length) return res;
     const ext = filename.split(".").pop().toLowerCase();
     if (skipExt.has(ext)) return res || [];
-    try { return parseFunctionsGeneric(content.split("\n")); } catch { return res || []; }
+    try {
+      return parseFunctionsGeneric(content.split("\n"));
+    } catch {
+      return res || [];
+    }
   };
 })();
