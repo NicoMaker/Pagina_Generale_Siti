@@ -9,11 +9,27 @@
         images: [],
         logo: null,
         settings: {
-          logoEnabled: true, infoEnabled: true, infoDate: true, infoPlace: true,
-          position: 8, tile: false, size: 20, opacity: 100, margin: 2, gap: 20,
-          rotation: 0, shadow: true, format: "original", quality: 90, suffix: "-logo",
-          infoLookup: true, manualPlace: "", infoFileDate: false,
-          infoPosition: "auto", infoSize: 2.5, infoOpacity: 85,
+          logoEnabled: true,
+          infoEnabled: true,
+          infoDate: true,
+          infoPlace: true,
+          position: 8,
+          tile: false,
+          size: 20,
+          opacity: 100,
+          margin: 2,
+          gap: 20,
+          rotation: 0,
+          shadow: true,
+          format: "original",
+          quality: 90,
+          suffix: "-logo",
+          infoLookup: true,
+          manualPlace: "",
+          infoFileDate: false,
+          infoPosition: "auto",
+          infoSize: 2.5,
+          infoOpacity: 85,
         },
         busy: null,
       };
@@ -27,10 +43,11 @@
     }
     off(event, cb) {
       if (!this.listeners[event]) return;
-      this.listeners[event] = this.listeners[event].filter(fn => fn !== cb);
+      this.listeners[event] = this.listeners[event].filter((fn) => fn !== cb);
     }
     emit(event, data) {
-      if (this.listeners[event]) this.listeners[event].forEach(cb => cb(data));
+      if (this.listeners[event])
+        this.listeners[event].forEach((cb) => cb(data));
     }
 
     // --- IMMAGINI ---
@@ -41,7 +58,7 @@
     }
 
     removeImage(id) {
-      const index = this.state.images.findIndex(i => i.id === id);
+      const index = this.state.images.findIndex((i) => i.id === id);
       if (index > -1) {
         const img = this.state.images[index];
         if (img.url) URL.revokeObjectURL(img.url);
@@ -51,13 +68,15 @@
     }
 
     clearImages() {
-      this.state.images.forEach(img => { if (img.url) URL.revokeObjectURL(img.url); });
+      this.state.images.forEach((img) => {
+        if (img.url) URL.revokeObjectURL(img.url);
+      });
       this.state.images = [];
       this.emit("images", this.state.images);
     }
 
     toggleSelect(id, force) {
-      const img = this.state.images.find(i => i.id === id);
+      const img = this.state.images.find((i) => i.id === id);
       if (img) {
         img.selected = force !== undefined ? force : !img.selected;
         this.emit("selection", this.state.images);
@@ -65,16 +84,18 @@
     }
 
     selectAll(checked) {
-      this.state.images.forEach(img => img.selected = checked);
+      this.state.images.forEach((img) => (img.selected = checked));
       this.emit("selection", this.state.images);
     }
 
     selected() {
-      return this.state.images.filter(i => i.selected);
+      return this.state.images.filter((i) => i.selected);
     }
 
     sortImages() {
-      this.state.images.sort((a, b) => (a.date?.getTime() || 0) - (b.date?.getTime() || 0));
+      this.state.images.sort(
+        (a, b) => (a.date?.getTime() || 0) - (b.date?.getTime() || 0),
+      );
       this.emit("images", this.state.images);
     }
 
@@ -96,11 +117,27 @@
 
     resetSettings() {
       this.state.settings = {
-        logoEnabled: true, infoEnabled: true, infoDate: true, infoPlace: true,
-        position: 8, tile: false, size: 20, opacity: 100, margin: 2, gap: 20,
-        rotation: 0, shadow: true, format: "original", quality: 90, suffix: "-logo",
-        infoLookup: true, manualPlace: "", infoFileDate: false,
-        infoPosition: "auto", infoSize: 2.5, infoOpacity: 85,
+        logoEnabled: true,
+        infoEnabled: true,
+        infoDate: true,
+        infoPlace: true,
+        position: 8,
+        tile: false,
+        size: 20,
+        opacity: 100,
+        margin: 2,
+        gap: 20,
+        rotation: 0,
+        shadow: true,
+        format: "original",
+        quality: 90,
+        suffix: "-logo",
+        infoLookup: true,
+        manualPlace: "",
+        infoFileDate: false,
+        infoPosition: "auto",
+        infoSize: 2.5,
+        infoOpacity: 85,
       };
       this.emit("settings", this.state.settings);
     }

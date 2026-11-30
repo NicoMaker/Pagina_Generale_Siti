@@ -100,7 +100,7 @@
         e.preventDefault();
         reset();
         if (e.target.closest && e.target.closest("[data-logo-drop]")) return;
-        LS.loader.fromDataTransfer(e.dataTransfer).then(files => {
+        LS.loader.fromDataTransfer(e.dataTransfer).then((files) => {
           LS.actions.addFiles(files);
         });
       });
@@ -109,15 +109,17 @@
         if (/^(input|textarea|select)$/i.test(e.target.tagName || "")) return;
         const files = Array.prototype.filter.call(
           (e.clipboardData && e.clipboardData.files) || [],
-          (f) => /^image\//.test(f.type)
+          (f) => /^image\//.test(f.type),
         );
         if (!files.length) return;
         const dt = new DataTransfer();
         files.forEach((f) => dt.items.add(f));
         LS.actions.addFiles(LS.loader.fromFileList(dt.files));
         LS.toast(
-          files.length === 1 ? "Immagine incollata" : `${files.length} immagini incollate`,
-          "success"
+          files.length === 1
+            ? "Immagine incollata"
+            : `${files.length} immagini incollate`,
+          "success",
         );
       });
 
@@ -142,7 +144,7 @@
     sync() {
       this.$(".drop").classList.toggle(
         "is-compact",
-        LS.store.state.images.length > 0
+        LS.store.state.images.length > 0,
       );
     }
   }

@@ -8,7 +8,7 @@
   async function processQueue(items, processFn) {
     const queue = [...items];
     const results = [];
-    
+
     const workers = Array.from({ length: CONCURRENCY_LIMIT }, async () => {
       while (queue.length > 0) {
         const item = queue.shift();
@@ -28,10 +28,11 @@
 
   LS.loader = {
     fromFileList(fileList) {
-      return Array.from(fileList).filter(f => 
-        f.type.startsWith('image/') || 
-        f.name.toLowerCase().endsWith('.zip') || 
-        f.type === 'application/zip'
+      return Array.from(fileList).filter(
+        (f) =>
+          f.type.startsWith("image/") ||
+          f.name.toLowerCase().endsWith(".zip") ||
+          f.type === "application/zip",
       );
     },
 
@@ -43,43 +44,62 @@
       return new Promise((resolve, reject) => {
         const url = URL.createObjectURL(file);
         const img = new Image();
-        
+
         img.onload = async () => {
           let exifData = null;
           try {
             if (LS.exif && LS.exif.read) exifData = await LS.exif.read(file);
-          } catch (e) { console.warn("EXIF err", e); }
+          } catch (e) {
+            console.warn("EXIF err", e);
+          }
 
           // Crea thumbnail
-          const thumbCanvas = document.createElement('canvas');
+          const thumbCanvas = document.createElement("canvas");
           const MAX_THUMB = 600; // Aumentato per migliore qualità visiva
-          let tw = img.naturalWidth, th = img.naturalHeight;
+          let tw = img.naturalWidth,
+            th = img.naturalHeight;
           if (tw > th) {
-            if (tw > MAX_THUMB) { th = Math.round(th * (MAX_THUMB / tw)); tw = MAX_THUMB; }
+            if (tw > MAX_THUMB) {
+              th = Math.round(th * (MAX_THUMB / tw));
+              tw = MAX_THUMB;
+            }
           } else {
-            if (th > MAX_THUMB) { tw = Math.round(tw * (MAX_THUMB / th)); th = MAX_THUMB; }
+            if (th > MAX_THUMB) {
+              tw = Math.round(tw * (MAX_THUMB / th));
+              th = MAX_THUMB;
+            }
           }
           thumbCanvas.width = tw;
           thumbCanvas.height = th;
-          thumbCanvas.getContext('2d').drawImage(img, 0, 0, tw, th);
-          const thumbDataUrl = thumbCanvas.toDataURL('image/jpeg', 0.8);
+          thumbCanvas.getContext("2d").drawImage(img, 0, 0, tw, th);
+          const thumbDataUrl = thumbCanvas.toDataURL("image/jpeg", 0.8);
 
           resolve({
-            id: LS.utils.uid ? LS.utils.uid() : Math.random().toString(36).substr(2, 9),
+            id: LS.utils.uid
+              ? LS.utils.uid()
+              : Math.random().toString(36).substr(2, 9),
             file: file,
             name: file.name,
             path: file.webkitRelativePath || file.name,
             size: file.size,
             w: img.naturalWidth,
             h: img.naturalHeight,
-            url: url, 
-            thumbUrl: thumbDataUrl, 
+            url: url,
+            thumbUrl: thumbDataUrl,
             exif: exifData || {},
-            date: exifData && exifData.date ? exifData.date : (file.lastModified ? new Date(file.lastModified) : null),
+            date:
+              exifData && exifData.date
+                ? exifData.date
+                : file.lastModified
+                  ? new Date(file.lastModified)
+                  : null,
           });
         };
-        
-        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Formato non supportato")); };
+
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error("Formato non supportato"));
+        };
         img.src = url;
       });
     },
@@ -88,11 +108,17 @@
       if (!window.JSZip) throw new Error("JSZip non caricato");
       const zip = await window.JSZip.loadAsync(file);
       const extracted = [];
-      const entries = Object.values(zip.files).filter(e => !e.dir && e.name.match(/\.(jpe?g|png|webp|gif|bmp|avif)$/i));
-      
+      const entries = Object.values(zip.files).filter(
+        (e) => !e.dir && e.name.match(/\.(jpe?g|png|webp|gif|bmp|avif)$/i),
+      );
+
       for (const entry of entries) {
         const blob = await entry.async("blob");
-        extracted.push(new File([blob], entry.name.split('/').pop(), { type: blob.type || 'image/jpeg' }));
+        extracted.push(
+          new File([blob], entry.name.split("/").pop(), {
+            type: blob.type || "image/jpeg",
+          }),
+        );
       }
       return extracted;
     },
@@ -100,12 +126,17 @@
     async process(files, onProgress) {
       const imageFiles = [];
       for (const file of files) {
-        if (file.name.toLowerCase().endsWith('.zip') || file.type === 'application/zip') {
+        if (
+          file.name.toLowerCase().endsWith(".zip") ||
+          file.type === "application/zip"
+        ) {
           onProgress && onProgress("Estrazione ZIP...", 0, 1);
           try {
             const unzipped = await this.loadZipFile(file);
             imageFiles.push(...unzipped);
-          } catch (e) { console.error("ZIP error", e); }
+          } catch (e) {
+            console.error("ZIP error", e);
+          }
         } else {
           imageFiles.push(file);
         }
@@ -113,7 +144,7 @@
 
       const total = imageFiles.length;
       let done = 0;
-      
+
       const loaded = await processQueue(imageFiles, async (file) => {
         try {
           const imgData = await this.loadImageFile(file);
@@ -128,6 +159,6 @@
       });
 
       return loaded.filter(Boolean);
-    }
+    },
   };
 })();

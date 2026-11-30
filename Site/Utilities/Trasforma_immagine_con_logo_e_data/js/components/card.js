@@ -49,22 +49,22 @@
       this.canvas.height = 300;
 
       const id = it.id;
-      
+
       // Eventi UI
       this.$("[data-open]").addEventListener("click", () => {
         document.dispatchEvent(
-          new CustomEvent("ls:preview", { detail: { id } })
+          new CustomEvent("ls:preview", { detail: { id } }),
         );
       });
-      
+
       this.$("[data-dl]").addEventListener("click", () => {
         LS.actions.downloadOne(id);
       });
-      
+
       this.$("[data-rm]").addEventListener("click", () => {
         LS.store.removeImage(id);
       });
-      
+
       this.$("[data-sel]").addEventListener("change", (e) => {
         LS.store.toggleSelect(id, e.target.checked);
       });
@@ -82,22 +82,31 @@
       const it = this.item;
       const st = LS.store.state;
       const c = this.canvas;
-      
+
       // Se l'elemento non è ancora nel DOM, evita di disegnare
       if (!c || !c.isConnected) return;
 
       const ctx = c.getContext("2d");
       ctx.clearRect(0, 0, c.width, c.height);
-      
+
       // Usa l'immagine thumbnail leggera
       const thumbImg = new Image();
       thumbImg.onload = () => {
         // Disegna lo sfondo calcolando l'aspect ratio corretto
-        const scale = Math.max(c.width / thumbImg.width, c.height / thumbImg.height);
-        const x = (c.width / 2) - (thumbImg.width / 2) * scale;
-        const y = (c.height / 2) - (thumbImg.height / 2) * scale;
-        ctx.drawImage(thumbImg, x, y, thumbImg.width * scale, thumbImg.height * scale);
-        
+        const scale = Math.max(
+          c.width / thumbImg.width,
+          c.height / thumbImg.height,
+        );
+        const x = c.width / 2 - (thumbImg.width / 2) * scale;
+        const y = c.height / 2 - (thumbImg.height / 2) * scale;
+        ctx.drawImage(
+          thumbImg,
+          x,
+          y,
+          thumbImg.width * scale,
+          thumbImg.height * scale,
+        );
+
         // Chiamata sicura al watermark
         if (LS.watermark && LS.watermark.render) {
           try {
@@ -108,12 +117,12 @@
               st.settings,
               c.width,
               c.height,
-              { 
-                info: { 
-                  lines: LS.stamp.lines(it, st.settings), 
-                  stats: it.stats 
-                } 
-              }
+              {
+                info: {
+                  lines: LS.stamp.lines(it, st.settings),
+                  stats: it.stats,
+                },
+              },
             );
           } catch (err) {
             console.warn("Errore nel rendering del watermark:", err);
@@ -121,7 +130,7 @@
         }
       };
       thumbImg.src = it.thumbUrl;
-      
+
       // Aggiorna il testo informativo sotto l'immagine
       const info = this.$("[data-info]");
       if (info) {
