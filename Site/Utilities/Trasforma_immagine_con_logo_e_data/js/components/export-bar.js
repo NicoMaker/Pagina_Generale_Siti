@@ -1,3 +1,4 @@
+/* js/components/export-bar.js */
 (() => {
   "use strict";
   const LS = window.LS;

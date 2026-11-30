@@ -1,3 +1,4 @@
+/* js/components/gallery.js */
 (() => {
   "use strict";
   const LS = window.LS;
@@ -10,6 +11,7 @@
         '<div class="gallery__head">' +
         '<h2>Anteprima <span class="count" data-count></span></h2>' +
         '<div class="row">' +
+        '<button class="btn btn--ghost btn--sm" type="button" data-sort>Ordina per data</button>' +
         '<label class="check"><input type="checkbox" data-all><span>Seleziona tutte</span></label>' +
         '<button class="btn btn--ghost btn--sm" type="button" data-clear>Svuota</button>' +
         "</div>" +
@@ -24,6 +26,11 @@
       this.$("[data-clear]").addEventListener("click", () => {
         LS.store.clearImages();
       });
+      this.$("[data-sort]").addEventListener("click", () => {
+        LS.store.sortImages(); // Forza l'ordinamento
+        LS.store.emit("images", LS.store.state.images); // Aggiorna la vista
+        LS.toast("Foto ordinate per data", "success");
+      });
     }
 
     mounted() {
@@ -36,7 +43,6 @@
       this.sync();
     }
 
-    // Ridisegna tutte le schede al prossimo frame (raggruppa i cambi rapidi, es. slider).
     schedule() {
       if (this._raf) return;
       const self = this;
@@ -84,7 +90,6 @@
       this.syncSelection();
     }
 
-    // Segnaposto animati mentre le foto vengono caricate.
     syncBusy(busy) {
       const n =
         busy && /^Carico/.test(busy.label) && busy.total

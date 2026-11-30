@@ -1,162 +1,134 @@
-((global) => {
+/* js/core/store.js */
+(() => {
   "use strict";
-  const LS = (global.LS = global.LS || {});
+  const LS = window.LS;
 
-  const DEFAULTS = {
-    // Cosa scrivere sulle foto: logo, data, luogo (qualsiasi combinazione)
-    logoEnabled: true,
-    // Logo
-    position: 8, // 0..8 (riga per riga: alto-sx ... basso-dx)
-    tile: false, // mosaico su tutta l'immagine
-    size: 22, // % della larghezza immagine
-    opacity: 90, // %
-    margin: 3, // % del lato minore
-    gap: 80, // % (solo mosaico)
-    rotation: 0, // gradi
-    shadow: false,
-    // Data e luogo
-    infoEnabled: true,
-    infoDate: true,
-    infoTime: true,
-    infoPlace: true,
-    infoLookup: true, // cerca il nome del luogo online (OpenStreetMap)
-    manualPlace: "", // luogo scritto a mano, per le foto senza GPS (non viene salvato)
-    infoFileDate: false, // se manca la data nella foto, usa la data del file
-    infoPosition: "auto",
-    infoSize: 3.2, // % del lato minore
-    infoOpacity: 85, // %
-    // Esportazione
-    format: "original", // original | png | jpeg | webp
-    quality: 92,
-    suffix: "-logo",
+  const state = {
+    images: [],
+    selected: new Set(),
+    logo: null,
+    settings: {
+      logoEnabled: true,
+      infoEnabled: true,
+      infoDate: true,
+      infoPlace: true,
+      infoTime: false,
+      infoLookup: true,
+      infoFileDate: true,
+      infoPosition: "auto",
+      infoSize: 2.5,
+      infoOpacity: 90,
+      manualPlace: "",
+      format: "original",
+      quality: 90,
+      suffix: "-logo",
+      position: 7,
+      size: 15,
+      opacity: 80,
+      margin: 2,
+      gap: 30,
+      rotation: 0,
+      shadow: true,
+      tile: false,
+    },
+    busy: null,
   };
 
   const listeners = {};
 
-  // Il testo c'è se è attiva la data oppure il luogo.
-  function normalize(s) {
-    s.infoEnabled = !!(s.infoDate || s.infoPlace);
-    return s;
+  function emit(evt, data) {
+    if (listeners[evt]) listeners[evt].forEach((fn) => fn(data));
   }
 
-  function loadSettings() {
-    try {
-      const raw = localStorage.getItem("ls-settings");
-      if (raw) {
-        const saved = JSON.parse(raw);
-        // Impostazioni salvate con la vecchia versione: "data e luogo" spento = data e luogo spenti.
-        if (saved.infoEnabled === false && saved.logoEnabled === undefined) {
-          saved.infoDate = false;
-          saved.infoPlace = false;
-        }
-        // Vecchio testo predefinito (1.8%) troppo piccolo: passa alla nuova dimensione.
-        if (saved.infoSize === 1.8) delete saved.infoSize;
-        delete saved.manualPlace;
-        return normalize(Object.assign({}, DEFAULTS, saved));
-      }
-    } catch (e) {}
-    return normalize(Object.assign({}, DEFAULTS));
+  function sortImages() {
+    state.images.sort((a, b) => {
+      const da = a.date ? a.date.getTime() : 0;
+      const db = b.date ? b.date.getTime() : 0;
+      return da - db; // Ordine cronologico (più vecchie prima)
+    });
   }
-  function saveSettings() {
-    try {
-      const copy = Object.assign({}, state.settings);
-      delete copy.manualPlace; // è legato alle foto di adesso: non va ricordato
-      localStorage.setItem("ls-settings", JSON.stringify(copy));
-    } catch (e) {}
-  }
-
-  const state = {
-    images: [],
-    logo: null,
-    settings: loadSettings(),
-    busy: null,
-  };
 
   LS.store = {
     state,
-    DEFAULTS,
-
-    on: function (evt, fn) {
-      (listeners[evt] = listeners[evt] || []).push(fn);
+    on(evt, fn) {
+      if (!listeners[evt]) listeners[evt] = [];
+      listeners[evt].push(fn);
       return () => {
-        listeners[evt] = (listeners[evt] || []).filter((f) => {
-          return f !== fn;
-        });
+        listeners[evt] = listeners[evt].filter((f) => f !== fn);
       };
     },
-    emit: function (evt, payload) {
-      (listeners[evt] || []).slice().forEach((fn) => {
-        fn(payload);
-      });
+    emit,
+    addImages(images) {
+      const newImages = images.map((img) => ({
+        ...img,
+        id: img.id || Math.random().toString(36).slice(2),
+        selected: false,
+      }));
+      state.images.push(...newImages);
+      sortImages(); // Ordina automaticamente
+      emit("images", state.images);
     },
-
-    updateSettings: function (patch) {
-      Object.assign(state.settings, patch);
-      normalize(state.settings);
-      saveSettings();
-      this.emit("settings", state.settings);
+    removeImage(id) {
+      state.images = state.images.filter((i) => i.id !== id);
+      state.selected.delete(id);
+      emit("images", state.images);
     },
-    resetSettings: function () {
-      state.settings = normalize(Object.assign({}, DEFAULTS));
-      saveSettings();
-      this.emit("settings", state.settings);
+    clearImages() {
+      state.images = [];
+      state.selected.clear();
+      emit("images", state.images);
     },
-
-    setLogo: function (logo) {
-      if (state.logo && state.logo.url) URL.revokeObjectURL(state.logo.url);
+    toggleSelect(id, on) {
+      if (on) state.selected.add(id);
+      else state.selected.delete(id);
+      emit("selection", Array.from(state.selected));
+      emit("images", state.images);
+    },
+    selectAll(on) {
+      if (on) state.images.forEach((i) => state.selected.add(i.id));
+      else state.selected.clear();
+      emit("selection", Array.from(state.selected));
+      emit("images", state.images);
+    },
+    selected() {
+      return state.images.filter((i) => state.selected.has(i.id));
+    },
+    setLogo(logo) {
       state.logo = logo;
-      this.emit("logo", logo);
+      emit("logo", logo);
     },
-
-    addImages: function (items) {
-      for (let i = 0; i < items.length; i++) state.images.push(items[i]);
-      this.emit("images");
+    updateSettings(patch) {
+      Object.assign(state.settings, patch);
+      emit("settings", state.settings);
     },
-    removeImage: function (id) {
-      const i = state.images.findIndex((x) => {
-        return x.id === id;
-      });
-      if (i < 0) return;
-      URL.revokeObjectURL(state.images[i].url);
-      state.images.splice(i, 1);
-      this.emit("images");
-    },
-    clearImages: function () {
-      state.images.forEach((x) => {
-        URL.revokeObjectURL(x.url);
-      });
-      state.images.length = 0;
-      this.emit("images");
-    },
-
-    toggleSelect: function (id, value) {
-      const it = state.images.find((x) => {
-        return x.id === id;
-      });
-      if (!it) return;
-      it.selected = value === undefined ? !it.selected : !!value;
-      this.emit("selection");
-    },
-    selectAll: function (value) {
-      state.images.forEach((x) => {
-        x.selected = !!value;
-      });
-      this.emit("selection");
-    },
-    selected: function () {
-      return state.images.filter((x) => {
-        return x.selected;
-      });
-    },
-    // Se ci sono immagini selezionate agisce su quelle, altrimenti su tutte.
-    targets: function () {
-      const sel = this.selected();
-      return sel.length ? sel : state.images.slice();
-    },
-
-    setBusy: function (busy) {
-      state.busy = busy;
-      this.emit("busy", busy);
+    resetSettings() {
+      // Ripristina i valori di default (puoi personalizzarli)
+      state.settings = {
+        logoEnabled: true,
+        infoEnabled: true,
+        infoDate: true,
+        infoPlace: true,
+        infoTime: false,
+        infoLookup: true,
+        infoFileDate: true,
+        infoPosition: "auto",
+        infoSize: 2.5,
+        infoOpacity: 90,
+        manualPlace: "",
+        format: "original",
+        quality: 90,
+        suffix: "-logo",
+        position: 7,
+        size: 15,
+        opacity: 80,
+        margin: 2,
+        gap: 30,
+        rotation: 0,
+        shadow: true,
+        tile: false,
+      };
+      emit("settings", state.settings);
+      emit("images", state.images);
     },
   };
-})(window);
+})();
