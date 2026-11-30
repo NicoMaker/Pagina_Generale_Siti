@@ -19,27 +19,22 @@
         '<div class="logo-drop__stage checker">' +
         '<img data-preview alt="Anteprima del logo" hidden>' +
         '<div class="logo-drop__empty" data-empty>' +
-        '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L7 9m5-5l5 5M5 20h14"/></svg>' +
-        "<strong>Trascina qui il logo</strong>" +
-        "<span>o clicca per sceglierlo · PNG, SVG, WebP, JPG</span>" +
-        "</div>" +
-        "</div>" +
-        "</div>" +
+        '<strong>Trascina qui il logo</strong>' +
+        '<span>o clicca per sceglierlo · PNG, SVG, WebP, JPG</span>' +
+        '</div></div></div>' +
         '<div class="row">' +
         '<button class="btn" type="button" data-pick>Carica logo</button>' +
         '<button class="btn btn--ghost" type="button" data-sample>Logo di esempio</button>' +
         '<button class="btn btn--ghost" type="button" data-remove hidden>Rimuovi</button>' +
-        "</div>" +
-        '<input type="file" accept="image/*" hidden data-file>' +
-        "</section>";
+        '</div>' +
+        '<input type="file" accept="image/*,.svg" hidden data-file>' +
+        '</section>';
 
       const self = this;
       const drop = this.$("[data-logo-drop]");
       const input = this.$("[data-file]");
+      const pick = () => input.click();
 
-      const pick = () => {
-        input.click();
-      };
       this.$("[data-pick]").addEventListener("click", pick);
       drop.addEventListener("click", pick);
       drop.addEventListener("keydown", (e) => {
@@ -49,18 +44,14 @@
         }
       });
       input.addEventListener("change", () => {
-        if (input.files[0]) self.setLogo(input.files[0], input.files[0].name);
+        const file = input.files && input.files[0];
+        if (file) self.setLogo(file, file.name);
         input.value = "";
       });
       this.$("[data-sample]").addEventListener("click", () => {
-        self.setLogo(
-          new Blob([SAMPLE_SVG], { type: "image/svg+xml" }),
-          "logo-esempio.svg",
-        );
+        self.setLogo(new Blob([SAMPLE_SVG], { type: "image/svg+xml" }), "logo-esempio.svg");
       });
-      this.$("[data-remove]").addEventListener("click", () => {
-        LS.store.setLogo(null);
-      });
+      this.$("[data-remove]").addEventListener("click", () => LS.store.setLogo(null));
 
       ["dragenter", "dragover"].forEach((evt) => {
         drop.addEventListener(evt, (e) => {
@@ -69,18 +60,15 @@
         });
       });
       ["dragleave", "drop"].forEach((evt) => {
-        drop.addEventListener(evt, () => {
-          drop.classList.remove("is-over");
-        });
+        drop.addEventListener(evt, () => drop.classList.remove("is-over"));
       });
       drop.addEventListener("drop", (e) => {
         e.preventDefault();
-        const f = Array.prototype.find.call(e.dataTransfer.files || [], (x) => {
-          return /^image\//.test(x.type) || /\.svg$/i.test(x.name);
-        });
+        const f = Array.from(e.dataTransfer.files || []).find((file) =>
+          /^image\//.test(file.type) || /\.(svg|png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name),
+        );
         if (f) self.setLogo(f, f.name);
-        else
-          LS.toast("Trascina un file immagine (PNG, SVG, WebP, JPG).", "error");
+        else LS.toast("Trascina un file immagine valido.", "error");
       });
     }
 
@@ -93,27 +81,25 @@
       const url = URL.createObjectURL(blob);
       try {
         const img = await LS.loader.loadImage(url);
-        let w = img.naturalWidth,
-          h = img.naturalHeight;
-        if (/svg/.test(blob.type) || /\.svg$/i.test(name)) {
+        let w = img.naturalWidth || 300;
+        let h = img.naturalHeight || 300;
+
+        if ((blob.type && blob.type.includes("svg")) || /\.svg$/i.test(name)) {
           try {
             const text = await blob.text();
-            const m =
-              /viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(
-                text,
-              );
-            if (m && +m[1] > 0 && +m[2] > 0) {
-              w = +m[1];
-              h = +m[2];
+            const match = /viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(text);
+            if (match && Number(match[1]) > 0 && Number(match[2]) > 0) {
+              w = Number(match[1]);
+              h = Number(match[2]);
             }
-          } catch (e) {}
+          } catch (error) {
+            console.warn("Non riesco a leggere le dimensioni SVG:", error);
+          }
         }
-        if (!w || !h) {
-          w = 300;
-          h = 300;
-        }
+
         LS.store.setLogo({ name, url, img, w, h });
-      } catch (e) {
+      } catch (error) {
+        console.error("Errore caricamento logo:", error);
         URL.revokeObjectURL(url);
         LS.toast("Non riesco a leggere questo logo.", "error");
       }
@@ -123,9 +109,7 @@
       const img = this.$("[data-preview]");
       this.$("[data-empty]").hidden = !!logo;
       img.hidden = !logo;
-      if (logo) {
-        img.src = logo.url;
-      }
+      if (logo) img.src = logo.url;
       this.$("[data-badge]").textContent = logo ? logo.name : "Nessun logo";
       this.$("[data-badge]").classList.toggle("badge--ok", !!logo);
       this.$("[data-remove]").hidden = !logo;
