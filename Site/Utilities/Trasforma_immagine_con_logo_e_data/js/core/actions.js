@@ -13,14 +13,18 @@
       const it = LS.store.state.images.find((i) => i.id === id);
       if (!it) return;
       LS.store.emit("busy", { label: "Preparo l'immagine", done: 0, total: 1 });
-      
+
       try {
-        const blob = await LS.exporter.renderBlob(it, LS.store.state.logo, LS.store.state.settings);
+        const blob = await LS.exporter.renderBlob(
+          it,
+          LS.store.state.logo,
+          LS.store.state.settings,
+        );
         const ext = it.name.match(/\.[^.]+$/) || [".jpg"];
         const baseName = it.name.replace(/\.[^.]+$/, "");
         const suffix = LS.store.state.settings.suffix || "-logo";
         const fileName = `${baseName}${suffix}${ext[0]}`;
-        
+
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
@@ -50,10 +54,14 @@
     async exportZip(customList) {
       const list = customList || getExportList();
       if (!list.length) return;
-      
+
       try {
-        const content = await LS.exporter.exportZip(list, LS.store.state.logo, LS.store.state.settings);
-        
+        const content = await LS.exporter.exportZip(
+          list,
+          LS.store.state.logo,
+          LS.store.state.settings,
+        );
+
         const url = URL.createObjectURL(content);
         const a = document.createElement("a");
         a.href = url;

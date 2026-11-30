@@ -78,13 +78,17 @@
           grid.insertBefore(card, grid.children[index] || null);
       }, this);
 
-      this.$(".gallery").hidden = images.length === 0 && !this.$("[data-skel]").children.length;
-      this.$("[data-count]").textContent = images.length ? `· ${images.length}` : "";
+      this.$(".gallery").hidden =
+        images.length === 0 && !this.$("[data-skel]").children.length;
+      this.$("[data-count]").textContent = images.length
+        ? `· ${images.length}`
+        : "";
       this.syncSelection();
     }
 
     syncBusy(busy) {
-      const n = busy && /^Carico/.test(busy.label) && busy.total
+      const n =
+        busy && /^Carico/.test(busy.label) && busy.total
           ? Math.min(Math.max(busy.total - busy.done, 0), 8)
           : 0;
       const skel = this.$("[data-skel]");

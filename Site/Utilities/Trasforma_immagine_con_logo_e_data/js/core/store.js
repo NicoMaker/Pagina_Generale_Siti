@@ -131,6 +131,6 @@
     },
     sortImages() {
       sortImages();
-    }
+    },
   };
 })();

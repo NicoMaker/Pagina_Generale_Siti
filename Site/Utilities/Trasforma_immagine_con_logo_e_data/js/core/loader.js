@@ -7,7 +7,7 @@
     const url = URL.createObjectURL(file);
     const img = await LS.loader.loadImage(url);
     const exif = await LS.exif.parse(file, img); // Passiamo anche l'immagine per l'OCR
-    
+
     return {
       id: Math.random().toString(36).slice(2),
       file,
@@ -30,7 +30,11 @@
       const results = [];
       for (let i = 0; i < list.length; i++) {
         const f = list[i];
-        if (!f.type.startsWith("image/") && !/\.(jpe?g|png|webp|gif|bmp|avif|heic)$/i.test(f.name)) continue;
+        if (
+          !f.type.startsWith("image/") &&
+          !/\.(jpe?g|png|webp|gif|bmp|avif|heic)$/i.test(f.name)
+        )
+          continue;
         LS.store.emit("busy", { label: "Carico", done: i, total: list.length });
         try {
           const img = await processFile(f);
