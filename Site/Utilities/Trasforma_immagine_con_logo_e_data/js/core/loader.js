@@ -31,8 +31,6 @@
       return Array.from(fileList).filter((f) => {
         const type = typeof f.type === "string" ? f.type : "";
         const name = typeof f.name === "string" ? f.name : "";
-        // Alcune gallerie/file provider (soprattutto su mobile) non impostano
-        // il MIME type: riconosciamo comunque i formati immagine dall'estensione.
         return (
           type.startsWith("image/") ||
           LS.utils.isImageName(name) ||
@@ -45,6 +43,16 @@
 
     async fromDataTransfer(dataTransfer) {
       return this.fromFileList(dataTransfer.files);
+    },
+
+    // Carica e decodifica un'immagine da URL o blob URL.
+    loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("Formato immagine non supportato o file corrotto"));
+        img.src = src;
+      });
     },
 
     async loadImageFile(file) {
@@ -60,9 +68,8 @@
             console.warn("EXIF err", e);
           }
 
-          // Crea thumbnail
           const thumbCanvas = document.createElement("canvas");
-          const MAX_THUMB = 600; // Aumentato per migliore qualità visiva
+          const MAX_THUMB = 600;
           let tw = img.naturalWidth,
             th = img.naturalHeight;
           if (tw > th) {
@@ -70,11 +77,9 @@
               th = Math.round(th * (MAX_THUMB / tw));
               tw = MAX_THUMB;
             }
-          } else {
-            if (th > MAX_THUMB) {
-              tw = Math.round(tw * (MAX_THUMB / th));
-              th = MAX_THUMB;
-            }
+          } else if (th > MAX_THUMB) {
+            tw = Math.round(tw * (MAX_THUMB / th));
+            th = MAX_THUMB;
           }
           thumbCanvas.width = tw;
           thumbCanvas.height = th;
@@ -85,13 +90,13 @@
             id: LS.utils.uid
               ? LS.utils.uid()
               : Math.random().toString(36).substr(2, 9),
-            file: file,
+            file,
             name: file.name,
             path: file.webkitRelativePath || file.name,
             size: file.size,
             w: img.naturalWidth,
             h: img.naturalHeight,
-            url: url,
+            url,
             thumbUrl: thumbDataUrl,
             exif: exifData || {},
             date:
