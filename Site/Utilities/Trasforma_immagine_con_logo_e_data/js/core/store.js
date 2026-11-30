@@ -65,7 +65,7 @@
         selected: false,
       }));
       state.images.push(...newImages);
-      sortImages(); // Ordina automaticamente
+      sortImages();
       emit("images", state.images);
     },
     removeImage(id) {
@@ -102,7 +102,6 @@
       emit("settings", state.settings);
     },
     resetSettings() {
-      // Ripristina i valori di default (puoi personalizzarli)
       state.settings = {
         logoEnabled: true,
         infoEnabled: true,
@@ -130,5 +129,8 @@
       emit("settings", state.settings);
       emit("images", state.images);
     },
+    sortImages() {
+      sortImages();
+    }
   };
 })();

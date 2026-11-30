@@ -6,7 +6,7 @@
   async function processFile(file) {
     const url = URL.createObjectURL(file);
     const img = await LS.loader.loadImage(url);
-    const exif = await LS.exif.parse(file);
+    const exif = await LS.exif.parse(file, img); // Passiamo anche l'immagine per l'OCR
     
     return {
       id: Math.random().toString(36).slice(2),
@@ -17,7 +17,7 @@
       h: img.naturalHeight,
       size: file.size,
       thumb: img,
-      date: exif.date, // Data per l'ordinamento
+      date: exif.date,
       lat: exif.lat,
       lon: exif.lon,
       stats: {},

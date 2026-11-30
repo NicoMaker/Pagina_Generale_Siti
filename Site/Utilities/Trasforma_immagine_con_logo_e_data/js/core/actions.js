@@ -12,45 +12,57 @@
     async downloadOne(id) {
       const it = LS.store.state.images.find((i) => i.id === id);
       if (!it) return;
-      // ... logica di download singolo (già esistente)
+      LS.store.emit("busy", { label: "Preparo l'immagine", done: 0, total: 1 });
+      
+      try {
+        const blob = await LS.exporter.renderBlob(it, LS.store.state.logo, LS.store.state.settings);
+        const ext = it.name.match(/\.[^.]+$/) || [".jpg"];
+        const baseName = it.name.replace(/\.[^.]+$/, "");
+        const suffix = LS.store.state.settings.suffix || "-logo";
+        const fileName = `${baseName}${suffix}${ext[0]}`;
+        
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        LS.toast("Errore durante il download", "error");
+      } finally {
+        LS.store.emit("busy", null);
+      }
     },
+
     async exportAll() {
       const list = getExportList();
       if (!list.length) return;
-      // Scarica come ZIP
-      LS.actions.exportZip(list);
+      await LS.actions.exportZip(list);
     },
+
     async exportImages() {
       const list = getExportList();
       for (const it of list) {
         await LS.actions.downloadOne(it.id);
       }
     },
+
     async exportZip(customList) {
       const list = customList || getExportList();
       if (!list.length) return;
-      LS.store.emit("busy", { label: "Preparo lo ZIP", done: 0, total: list.length });
-      const zip = new JSZip();
-      for (let i = 0; i < list.length; i++) {
-        const it = list[i];
-        LS.store.emit("busy", { label: "Preparo lo ZIP", done: i, total: list.length });
-        try {
-          const blob = await LS.exporter.renderBlob(it); // Assumo che esista
-          const name = (it.name || "image").replace(/\.[^.]+$/, "") + LS.store.state.settings.suffix + (it.name.match(/\.[^.]+$/) || [""])[0];
-          zip.file(name, blob);
-        } catch (e) {
-          console.error("Errore ZIP per", it.name, e);
-        }
+      
+      try {
+        const content = await LS.exporter.exportZip(list, LS.store.state.logo, LS.store.state.settings);
+        
+        const url = URL.createObjectURL(content);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `logo-stamp-${new Date().toISOString().slice(0, 10)}.zip`;
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (e) {
+        LS.toast("Errore durante la creazione dello ZIP", "error");
       }
-      const content = await zip.generateAsync({ type: "blob" });
-      const url = URL.createObjectURL(content);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "logo-stamp.zip";
-      a.click();
-      URL.revokeObjectURL(url);
-      LS.store.emit("busy", null);
     },
-    // ... altre azioni
   };
 })();

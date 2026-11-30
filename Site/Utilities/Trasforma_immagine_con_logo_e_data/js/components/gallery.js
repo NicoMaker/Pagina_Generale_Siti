@@ -27,8 +27,8 @@
         LS.store.clearImages();
       });
       this.$("[data-sort]").addEventListener("click", () => {
-        LS.store.sortImages(); // Forza l'ordinamento
-        LS.store.emit("images", LS.store.state.images); // Aggiorna la vista
+        LS.store.sortImages();
+        LS.store.emit("images", LS.store.state.images);
         LS.toast("Foto ordinate per data", "success");
       });
     }
@@ -57,11 +57,7 @@
     sync() {
       const images = LS.store.state.images;
       const grid = this.$("[data-grid]");
-      const alive = new Set(
-        images.map((i) => {
-          return i.id;
-        }),
-      );
+      const alive = new Set(images.map((i) => i.id));
 
       this.cards.forEach(function (card, id) {
         if (!alive.has(id)) {
@@ -82,17 +78,13 @@
           grid.insertBefore(card, grid.children[index] || null);
       }, this);
 
-      this.$(".gallery").hidden =
-        images.length === 0 && !this.$("[data-skel]").children.length;
-      this.$("[data-count]").textContent = images.length
-        ? `· ${images.length}`
-        : "";
+      this.$(".gallery").hidden = images.length === 0 && !this.$("[data-skel]").children.length;
+      this.$("[data-count]").textContent = images.length ? `· ${images.length}` : "";
       this.syncSelection();
     }
 
     syncBusy(busy) {
-      const n =
-        busy && /^Carico/.test(busy.label) && busy.total
+      const n = busy && /^Carico/.test(busy.label) && busy.total
           ? Math.min(Math.max(busy.total - busy.done, 0), 8)
           : 0;
       const skel = this.$("[data-skel]");
@@ -106,9 +98,7 @@
 
     syncSelection() {
       const images = LS.store.state.images;
-      const selected = images.filter((i) => {
-        return i.selected;
-      }).length;
+      const selected = images.filter((i) => i.selected).length;
       this.cards.forEach((c) => {
         c.syncSelected();
       });

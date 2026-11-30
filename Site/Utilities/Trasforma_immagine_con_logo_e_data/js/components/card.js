@@ -17,9 +17,7 @@
 
       const id = it.id;
       this.$("[data-open]").addEventListener("click", () => {
-        document.dispatchEvent(
-          new CustomEvent("ls:preview", { detail: { id } }),
-        );
+        document.dispatchEvent(new CustomEvent("ls:preview", { detail: { id } }));
       });
       this.$("[data-dl]").addEventListener("click", () => {
         LS.actions.downloadOne(id);
@@ -36,28 +34,17 @@
     }
 
     draw() {
-      const it = this.item,
-        st = LS.store.state,
-        c = this.canvas;
+      const it = this.item, st = LS.store.state, c = this.canvas;
       const ctx = c.getContext("2d");
       ctx.clearRect(0, 0, c.width, c.height);
-      LS.watermark.render(
-        ctx,
-        it.thumb,
-        st.logo,
-        st.settings,
-        c.width,
-        c.height,
-        {
-          info: { lines: LS.stamp.lines(it, st.settings), stats: it.stats },
-        },
-      );
+      LS.watermark.render(ctx, it.thumb, st.logo, st.settings, c.width, c.height, {
+        info: { lines: LS.stamp.lines(it, st.settings), stats: it.stats },
+      });
 
       const info = this.$("[data-info]");
       const text = LS.stamp.summary(it, st.settings);
       const i = LS.stamp.infoOf(it, st.settings);
-      info.textContent =
-        text && !i.gps && !i.manual
+      info.textContent = text && !i.gps && !i.manual
           ? `${text} · senza luogo (il telefono l’ha tolto: scrivilo a mano nelle impostazioni)`
           : text || "Nessun dato di data o luogo";
       info.classList.toggle("is-empty", !text);

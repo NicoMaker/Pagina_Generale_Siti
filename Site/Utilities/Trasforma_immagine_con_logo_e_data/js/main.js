@@ -1,6 +1,24 @@
+/* js/main.js */
 (() => {
   "use strict";
   const LS = window.LS;
+
+  // --- 1. Inizializzazione del tema (ex script inline nell'HTML) ---
+  try {
+    const t = localStorage.getItem("ls-theme");
+    if (t) {
+      document.documentElement.dataset.theme = t;
+    } else if (
+      window.matchMedia &&
+      matchMedia("(prefers-color-scheme: light)").matches
+    ) {
+      document.documentElement.dataset.theme = "light";
+    }
+  } catch (e) {
+    // localStorage non disponibile (es. modalità privata)
+  }
+
+  // --- 2. Logica esistente dell'app ---
 
   // Il nome del luogo si cerca in automatico quando servono (nuove foto o impostazioni cambiate).
   LS.store.on("images", LS.geo.autoResolve);
