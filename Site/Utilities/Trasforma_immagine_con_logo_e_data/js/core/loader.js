@@ -28,12 +28,19 @@
 
   LS.loader = {
     fromFileList(fileList) {
-      return Array.from(fileList).filter(
-        (f) =>
-          f.type.startsWith("image/") ||
-          f.name.toLowerCase().endsWith(".zip") ||
-          f.type === "application/zip",
-      );
+      return Array.from(fileList).filter((f) => {
+        const type = typeof f.type === "string" ? f.type : "";
+        const name = typeof f.name === "string" ? f.name : "";
+        // Alcune gallerie/file provider (soprattutto su mobile) non impostano
+        // il MIME type: riconosciamo comunque i formati immagine dall'estensione.
+        return (
+          type.startsWith("image/") ||
+          LS.utils.isImageName(name) ||
+          name.toLowerCase().endsWith(".zip") ||
+          type === "application/zip" ||
+          type === "application/x-zip-compressed"
+        );
+      });
     },
 
     async fromDataTransfer(dataTransfer) {
@@ -128,7 +135,8 @@
       for (const file of files) {
         if (
           file.name.toLowerCase().endsWith(".zip") ||
-          file.type === "application/zip"
+          file.type === "application/zip" ||
+          file.type === "application/x-zip-compressed"
         ) {
           onProgress && onProgress("Estrazione ZIP...", 0, 1);
           try {
