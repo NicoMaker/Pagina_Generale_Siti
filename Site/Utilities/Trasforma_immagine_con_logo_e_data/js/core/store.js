@@ -3,134 +3,113 @@
   "use strict";
   const LS = window.LS;
 
-  const state = {
-    images: [],
-    selected: new Set(),
-    logo: null,
-    settings: {
-      logoEnabled: true,
-      infoEnabled: true,
-      infoDate: true,
-      infoPlace: true,
-      infoTime: false,
-      infoLookup: true,
-      infoFileDate: true,
-      infoPosition: "auto",
-      infoSize: 2.5,
-      infoOpacity: 90,
-      manualPlace: "",
-      format: "original",
-      quality: 90,
-      suffix: "-logo",
-      position: 7,
-      size: 15,
-      opacity: 80,
-      margin: 2,
-      gap: 30,
-      rotation: 0,
-      shadow: true,
-      tile: false,
-    },
-    busy: null,
-  };
-
-  const listeners = {};
-
-  function emit(evt, data) {
-    if (listeners[evt]) listeners[evt].forEach((fn) => fn(data));
-  }
-
-  function sortImages() {
-    state.images.sort((a, b) => {
-      const da = a.date ? a.date.getTime() : 0;
-      const db = b.date ? b.date.getTime() : 0;
-      return da - db; // Ordine cronologico (più vecchie prima)
-    });
-  }
-
-  LS.store = {
-    state,
-    on(evt, fn) {
-      if (!listeners[evt]) listeners[evt] = [];
-      listeners[evt].push(fn);
-      return () => {
-        listeners[evt] = listeners[evt].filter((f) => f !== fn);
+  class Store {
+    constructor() {
+      this.state = {
+        images: [],
+        logo: null,
+        settings: {
+          logoEnabled: true, infoEnabled: true, infoDate: true, infoPlace: true,
+          position: 8, tile: false, size: 20, opacity: 100, margin: 2, gap: 20,
+          rotation: 0, shadow: true, format: "original", quality: 90, suffix: "-logo",
+          infoLookup: true, manualPlace: "", infoFileDate: false,
+          infoPosition: "auto", infoSize: 2.5, infoOpacity: 85,
+        },
+        busy: null,
       };
-    },
-    emit,
-    addImages(images) {
-      const newImages = images.map((img) => ({
-        ...img,
-        id: img.id || Math.random().toString(36).slice(2),
-        selected: false,
-      }));
-      state.images.push(...newImages);
-      sortImages();
-      emit("images", state.images);
-    },
+      this.listeners = {};
+    }
+
+    on(event, cb) {
+      if (!this.listeners[event]) this.listeners[event] = [];
+      this.listeners[event].push(cb);
+      return () => this.off(event, cb);
+    }
+    off(event, cb) {
+      if (!this.listeners[event]) return;
+      this.listeners[event] = this.listeners[event].filter(fn => fn !== cb);
+    }
+    emit(event, data) {
+      if (this.listeners[event]) this.listeners[event].forEach(cb => cb(data));
+    }
+
+    // --- IMMAGINI ---
+    addImage(img) {
+      // Fondamentale: PUSH per aggiungere all'array esistente
+      this.state.images.push(img);
+      this.emit("images", this.state.images);
+    }
+
     removeImage(id) {
-      state.images = state.images.filter((i) => i.id !== id);
-      state.selected.delete(id);
-      emit("images", state.images);
-    },
+      const index = this.state.images.findIndex(i => i.id === id);
+      if (index > -1) {
+        const img = this.state.images[index];
+        if (img.url) URL.revokeObjectURL(img.url);
+        this.state.images.splice(index, 1);
+        this.emit("images", this.state.images);
+      }
+    }
+
     clearImages() {
-      state.images = [];
-      state.selected.clear();
-      emit("images", state.images);
-    },
-    toggleSelect(id, on) {
-      if (on) state.selected.add(id);
-      else state.selected.delete(id);
-      emit("selection", Array.from(state.selected));
-      emit("images", state.images);
-    },
-    selectAll(on) {
-      if (on) state.images.forEach((i) => state.selected.add(i.id));
-      else state.selected.clear();
-      emit("selection", Array.from(state.selected));
-      emit("images", state.images);
-    },
+      this.state.images.forEach(img => { if (img.url) URL.revokeObjectURL(img.url); });
+      this.state.images = [];
+      this.emit("images", this.state.images);
+    }
+
+    toggleSelect(id, force) {
+      const img = this.state.images.find(i => i.id === id);
+      if (img) {
+        img.selected = force !== undefined ? force : !img.selected;
+        this.emit("selection", this.state.images);
+      }
+    }
+
+    selectAll(checked) {
+      this.state.images.forEach(img => img.selected = checked);
+      this.emit("selection", this.state.images);
+    }
+
     selected() {
-      return state.images.filter((i) => state.selected.has(i.id));
-    },
-    setLogo(logo) {
-      state.logo = logo;
-      emit("logo", logo);
-    },
-    updateSettings(patch) {
-      Object.assign(state.settings, patch);
-      emit("settings", state.settings);
-    },
-    resetSettings() {
-      state.settings = {
-        logoEnabled: true,
-        infoEnabled: true,
-        infoDate: true,
-        infoPlace: true,
-        infoTime: false,
-        infoLookup: true,
-        infoFileDate: true,
-        infoPosition: "auto",
-        infoSize: 2.5,
-        infoOpacity: 90,
-        manualPlace: "",
-        format: "original",
-        quality: 90,
-        suffix: "-logo",
-        position: 7,
-        size: 15,
-        opacity: 80,
-        margin: 2,
-        gap: 30,
-        rotation: 0,
-        shadow: true,
-        tile: false,
-      };
-      emit("settings", state.settings);
-      emit("images", state.images);
-    },
+      return this.state.images.filter(i => i.selected);
+    }
+
     sortImages() {
-      sortImages();
-    },
-  };
+      this.state.images.sort((a, b) => (a.date?.getTime() || 0) - (b.date?.getTime() || 0));
+      this.emit("images", this.state.images);
+    }
+
+    // --- LOGO ---
+    // Accetta l'oggetto completo { url, img, w, h, name }
+    setLogo(logo) {
+      if (this.state.logo && this.state.logo.url) {
+        URL.revokeObjectURL(this.state.logo.url);
+      }
+      this.state.logo = logo;
+      this.emit("logo", logo);
+    }
+
+    // --- IMPOSTAZIONI ---
+    updateSettings(patch) {
+      Object.assign(this.state.settings, patch);
+      this.emit("settings", this.state.settings);
+    }
+
+    resetSettings() {
+      this.state.settings = {
+        logoEnabled: true, infoEnabled: true, infoDate: true, infoPlace: true,
+        position: 8, tile: false, size: 20, opacity: 100, margin: 2, gap: 20,
+        rotation: 0, shadow: true, format: "original", quality: 90, suffix: "-logo",
+        infoLookup: true, manualPlace: "", infoFileDate: false,
+        infoPosition: "auto", infoSize: 2.5, infoOpacity: 85,
+      };
+      this.emit("settings", this.state.settings);
+    }
+
+    setBusy(busy) {
+      this.state.busy = busy;
+      this.emit("busy", busy);
+    }
+  }
+
+  LS.store = new Store();
 })();

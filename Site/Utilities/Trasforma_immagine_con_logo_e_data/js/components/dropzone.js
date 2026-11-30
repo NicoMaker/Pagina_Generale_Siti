@@ -1,3 +1,4 @@
+/* js/components/dropzone.js */
 (() => {
   "use strict";
   const LS = window.LS;
@@ -53,15 +54,17 @@
           input.click();
         });
         input.addEventListener("change", () => {
-          LS.actions.addFiles(LS.loader.fromFileList(input.files));
+          if (input.files.length > 0) {
+            LS.actions.addFiles(LS.loader.fromFileList(input.files));
+          }
           input.value = "";
         });
       };
       bind("[data-images]", "[data-in-images]");
       bind("[data-zip]", "[data-in-zip]");
       bind("[data-folder]", "[data-in-folder]");
-      // Senza filtro "immagini" Android apre l'elenco file (non il selettore foto) e la foto arriva intera, con il luogo.
       bind("[data-files]", "[data-in-files]");
+
       const tip = this.$("[data-tip]");
       const os = LS.stamp.platform();
       tip.textContent =
@@ -96,30 +99,25 @@
         if (!hasFiles(e)) return;
         e.preventDefault();
         reset();
-        // Il rilascio sul riquadro del logo è gestito dal pannello del logo.
         if (e.target.closest && e.target.closest("[data-logo-drop]")) return;
-        LS.loader.fromDataTransfer(e.dataTransfer).then(LS.actions.addFiles);
+        LS.loader.fromDataTransfer(e.dataTransfer).then(files => {
+          LS.actions.addFiles(files);
+        });
       });
       this.on(window, "blur", reset);
       this.on(window, "paste", (e) => {
         if (/^(input|textarea|select)$/i.test(e.target.tagName || "")) return;
         const files = Array.prototype.filter.call(
           (e.clipboardData && e.clipboardData.files) || [],
-          (f) => {
-            return /^image\//.test(f.type);
-          },
+          (f) => /^image\//.test(f.type)
         );
         if (!files.length) return;
         const dt = new DataTransfer();
-        files.forEach((f) => {
-          dt.items.add(f);
-        });
+        files.forEach((f) => dt.items.add(f));
         LS.actions.addFiles(LS.loader.fromFileList(dt.files));
         LS.toast(
-          files.length === 1
-            ? "Immagine incollata"
-            : `${files.length} immagini incollate`,
-          "success",
+          files.length === 1 ? "Immagine incollata" : `${files.length} immagini incollate`,
+          "success"
         );
       });
 
@@ -144,7 +142,7 @@
     sync() {
       this.$(".drop").classList.toggle(
         "is-compact",
-        LS.store.state.images.length > 0,
+        LS.store.state.images.length > 0
       );
     }
   }
