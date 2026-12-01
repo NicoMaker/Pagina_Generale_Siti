@@ -20,9 +20,15 @@
     return ".jpg";
   }
 
-  function outputName(item, settings, mime) {
+  // Con "ordina per data" il nome inizia con 001-, 002-... così l'ordine resta
+  // giusto in qualsiasi cartella o programma ZIP.
+  function outputName(item, settings, mime, order) {
     const baseName = item.name.replace(/\.[^.]+$/, "") || "immagine";
-    return `${baseName}${settings.suffix || "-logo"}${extensionFor(mime)}`;
+    let prefix = "";
+    if (settings.sortByDate && order) {
+      prefix = String(order.index + 1).padStart(Math.max(3, String(order.total).length), "0") + "-";
+    }
+    return `${prefix}${baseName}${settings.suffix || "-logo"}${extensionFor(mime)}`;
   }
 
   LS.exporter = {
@@ -68,11 +74,11 @@
       });
     },
 
-    async downloadOne(it, silent = false) {
+    async downloadOne(it, silent = false, order) {
       if (!it || !it.name) throw new Error("Immagine non valida per l’esportazione");
       const { logo, settings } = LS.store.state;
       const blob = await this.renderBlob(it, logo, settings);
-      const filename = outputName(it, settings, blob.type);
+      const filename = outputName(it, settings, blob.type, order);
       LS.utils.downloadBlob(blob, filename);
       return !silent;
     },
@@ -99,7 +105,7 @@
 
           try {
             const blob = await this.renderBlob(item, logo, settings);
-            const desiredName = outputName(item, settings, blob.type);
+            const desiredName = outputName(item, settings, blob.type, { index: i, total });
             const count = (usedNames.get(desiredName) || 0) + 1;
             usedNames.set(desiredName, count);
             const dot = desiredName.lastIndexOf(".");

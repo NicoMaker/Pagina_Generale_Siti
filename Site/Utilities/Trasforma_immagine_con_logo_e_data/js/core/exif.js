@@ -1,123 +1,167 @@
-/* js/core/exif.js */
+/* js/core/exif.js — lettura di data e GPS dagli EXIF (JPEG) + date alternative */
 (() => {
   "use strict";
   const LS = window.LS;
   LS.exif = LS.exif || {};
 
-  // Estrae la data dal nome del file o dal percorso (es. IMG_20231015_123456.jpg)
+  // ---- Date: formato interno { y, mo, d, h, mi } (h/mi null se non c'è l'ora) ----
+  LS.exif.parts = function (date, withTime) {
+    if (!date || isNaN(date.getTime())) return null;
+    return {
+      y: date.getFullYear(),
+      mo: date.getMonth() + 1,
+      d: date.getDate(),
+      h: withTime ? date.getHours() : null,
+      mi: withTime ? date.getMinutes() : null,
+    };
+  };
+  LS.exif.toDate = function (p) {
+    if (!p) return null;
+    return new Date(p.y, p.mo - 1, p.d, p.h || 0, p.mi || 0);
+  };
+
+  // Data dal nome del file (IMG_20231015_123456.jpg, 2023-10-15 ...)
   LS.exif.dateFromName = function (name) {
     if (!name) return null;
-    const m = name.match(
-      /(20\d{2})[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])/,
+    const m = String(name).match(
+      /(20\d{2}|19\d{2})[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\d|3[01])(?:[-_. T]?([01]\d|2[0-3])([0-5]\d)([0-5]\d)?)?/,
     );
-    if (m) {
-      const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-      if (!isNaN(d.getTime())) return d;
-    }
-    return null;
+    if (!m) return null;
+    const p = {
+      y: Number(m[1]),
+      mo: Number(m[2]),
+      d: Number(m[3]),
+      h: m[4] !== undefined ? Number(m[4]) : null,
+      mi: m[5] !== undefined ? Number(m[5]) : null,
+    };
+    return p;
   };
 
-  // Estrae la data dal testo letto tramite OCR (es. "2025-09-10", "10/09/2025")
-  LS.exif.dateFromText = function (text) {
-    if (!text) return null;
-    const patterns = [
-      /(20\d{2})[-_.\/](0[1-9]|1[0-2])[-_.\/](0[1-9]|[12]\d|3[01])/, // 2025-09-10
-      /(0[1-9]|[12]\d|3[01])[-_.\/](0[1-9]|1[0-2])[-_.\/](20\d{2})/, // 10/09/2025
-      /(20\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])/, // 20250910
-    ];
-    for (const regex of patterns) {
-      const m = text.match(regex);
-      if (m) {
-        let year, month, day;
-        if (m[0].length === 8) {
-          year = Number(m[1]);
-          month = Number(m[2]);
-          day = Number(m[3]);
-        } else if (m[0].indexOf("20") === 0) {
-          year = Number(m[1]);
-          month = Number(m[2]);
-          day = Number(m[3]);
-        } else {
-          day = Number(m[1]);
-          month = Number(m[2]);
-          year = Number(m[3]);
-        }
-        const d = new Date(year, month - 1, day);
-        if (!isNaN(d.getTime())) return d;
+  // ---- Lettura EXIF da JPEG ----
+  const TYPE_SIZE = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
+
+  function parseTiff(dv, base) {
+    const little = dv.getUint16(base) === 0x4949;
+    const u16 = (o) => dv.getUint16(base + o, little);
+    const u32 = (o) => dv.getUint32(base + o, little);
+    if (u16(2) !== 42) return null;
+
+    function readIfd(off) {
+      const tags = {};
+      if (off <= 0 || base + off + 2 > dv.byteLength) return tags;
+      const n = u16(off);
+      for (let i = 0; i < n; i++) {
+        const e = off + 2 + i * 12;
+        if (base + e + 12 > dv.byteLength) break;
+        const type = u16(e + 2),
+          count = u32(e + 4);
+        const size = (TYPE_SIZE[type] || 1) * count;
+        tags[u16(e)] = { type, count, off: size <= 4 ? e + 8 : u32(e + 8) };
+      }
+      return tags;
+    }
+    const ascii = (t) => {
+      if (!t) return "";
+      let s = "";
+      for (let i = 0; i < t.count; i++) {
+        const c = dv.getUint8(base + t.off + i);
+        if (!c) break;
+        s += String.fromCharCode(c);
+      }
+      return s;
+    };
+    const rationals = (t, n) => {
+      const out = [];
+      if (!t) return out;
+      for (let i = 0; i < n; i++) {
+        const den = u32(t.off + i * 8 + 4);
+        out.push(den ? u32(t.off + i * 8) / den : 0);
+      }
+      return out;
+    };
+    const parseDate = (str) => {
+      const m = /^(\d{4}):(\d{2}):(\d{2})[ T](\d{2}):(\d{2})/.exec(str || "");
+      if (!m || Number(m[1]) < 1990 || !Number(m[2]) || !Number(m[3]))
+        return null;
+      return {
+        y: Number(m[1]),
+        mo: Number(m[2]),
+        d: Number(m[3]),
+        h: Number(m[4]),
+        mi: Number(m[5]),
+      };
+    };
+
+    const ifd0 = readIfd(u32(4));
+    const exifIfd = ifd0[0x8769] ? readIfd(u32(ifd0[0x8769].off)) : {};
+    const date =
+      parseDate(ascii(exifIfd[0x9003])) ||
+      parseDate(ascii(exifIfd[0x9004])) ||
+      parseDate(ascii(ifd0[0x0132]));
+
+    let gps = null;
+    if (ifd0[0x8825]) {
+      const g = readIfd(u32(ifd0[0x8825].off));
+      const lat = rationals(g[2], 3),
+        lon = rationals(g[4], 3);
+      if (lat.length === 3 && lon.length === 3) {
+        let la = lat[0] + lat[1] / 60 + lat[2] / 3600;
+        let lo = lon[0] + lon[1] / 60 + lon[2] / 3600;
+        if (/^S/i.test(ascii(g[1]))) la = -la;
+        if (/^W/i.test(ascii(g[3]))) lo = -lo;
+        if (
+          isFinite(la) &&
+          isFinite(lo) &&
+          (la !== 0 || lo !== 0) &&
+          Math.abs(la) <= 90 &&
+          Math.abs(lo) <= 180
+        )
+          gps = { lat: la, lon: lo };
       }
     }
+    return { date, gps };
+  }
+
+  function parseJpeg(dv) {
+    if (dv.byteLength < 4 || dv.getUint16(0) !== 0xffd8) return null;
+    let off = 2;
+    while (off + 4 < dv.byteLength) {
+      if (dv.getUint8(off) !== 0xff) {
+        off++;
+        continue;
+      }
+      const marker = dv.getUint8(off + 1);
+      if (marker === 0xff) {
+        off++;
+        continue;
+      }
+      if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+        off += 2;
+        continue;
+      }
+      if (marker === 0xda || marker === 0xd9) break;
+      const len = dv.getUint16(off + 2);
+      if (
+        marker === 0xe1 &&
+        dv.getUint32(off + 4) === 0x45786966 &&
+        dv.getUint16(off + 8) === 0
+      )
+        return parseTiff(dv, off + 10);
+      off += 2 + len;
+    }
     return null;
-  };
+  }
 
-  // Esegue l'OCR su una porzione dell'immagine per cercare la data
-  LS.exif.readDateFromImage = async function (img) {
-    if (typeof Tesseract === "undefined") return null;
+  // Ritorna { date, gps } oppure null se la foto non ha EXIF leggibili.
+  LS.exif.read = async function (file) {
     try {
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-      const w = Math.min(img.width, 1200);
-      const h = Math.round((img.height / img.width) * w);
-      canvas.width = w;
-      canvas.height = h;
-      ctx.drawImage(img, 0, 0, w, h);
-
-      // Tagliamo per analizzare solo il 30% inferiore (dove di solito c'è la data)
-      const cropY = Math.floor(h * 0.7);
-      const cropH = h - cropY;
-      const croppedCanvas = document.createElement("canvas");
-      croppedCanvas.width = w;
-      croppedCanvas.height = cropH;
-      croppedCanvas
-        .getContext("2d")
-        .drawImage(canvas, 0, cropY, w, cropH, 0, 0, w, cropH);
-
-      const {
-        data: { text },
-      } = await Tesseract.recognize(croppedCanvas, "eng", {
-        tessedit_char_whitelist: "0123456789-./ ",
-      });
-
-      return LS.exif.dateFromText(text);
+      const name = file.name || "";
+      if (!/\.jpe?g$/i.test(name) && !/jpeg/i.test(file.type || "")) return null;
+      const buf = await file.slice(0, 512 * 1024).arrayBuffer();
+      return parseJpeg(new DataView(buf));
     } catch (e) {
-      console.warn("OCR fallito:", e);
+      console.warn("EXIF non leggibile:", e);
       return null;
     }
-  };
-
-  LS.exif.parse = async function (file, img) {
-    let date = null;
-    let lat = null,
-      lon = null;
-
-    // 1. EXIF
-    try {
-      if (LS.exif.read) {
-        const data = await LS.exif.read(file);
-        if (data) {
-          date = data.date || data.DateTimeOriginal || data.dateTimeOriginal;
-          if (data.lat && data.lon) {
-            lat = data.lat;
-            lon = data.lon;
-          }
-        }
-      }
-    } catch (e) {}
-
-    // 2. OCR (testo scritto dentro la foto)
-    if (!date && img) {
-      date = await LS.exif.readDateFromImage(img);
-    }
-
-    // 3. Nome del file
-    if (!date) {
-      date = LS.exif.dateFromName(file.name || file.path || "");
-    }
-
-    // 4. Data di modifica
-    if (!date && file.lastModified) {
-      date = new Date(file.lastModified);
-    }
-
-    return { date, lat, lon };
   };
 })();

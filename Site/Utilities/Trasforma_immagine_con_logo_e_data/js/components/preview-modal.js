@@ -61,6 +61,12 @@
       this.on(document, "ls:preview", (e) => {
         this.open(e.detail.id);
       });
+      this.listen("meta", function () {
+        if (this.currentId && this.item() && this.$("dialog").open) this.draw();
+      });
+      this.listen("settings", function () {
+        if (this.currentId && this.item() && this.$("dialog").open) this.draw();
+      });
       this.listen("images", function () {
         if (this.currentId && !this.item()) this.$("dialog").close();
       });

@@ -1,29 +1,14 @@
+/* js/core/stamp.js — che cosa scrivere sulla foto (data, ora, luogo) */
 ((global) => {
   "use strict";
   const LS = (global.LS = global.LS || {});
 
-  const MESI = [
-    "gen",
-    "feb",
-    "mar",
-    "apr",
-    "mag",
-    "giu",
-    "lug",
-    "ago",
-    "set",
-    "ott",
-    "nov",
-    "dic",
-  ];
-  function pad(n) {
-    return String(n).padStart(2, "0");
-  }
+  const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+  const pad = (n) => String(n).padStart(2, "0");
 
   function fmtDate(d, withTime) {
     let s = `${d.d} ${MESI[d.mo - 1]} ${d.y}`;
-    if (withTime && d.h !== null && d.h !== undefined)
-      s += ` · ${pad(d.h)}:${pad(d.mi)}`;
+    if (withTime && d.h !== null && d.h !== undefined) s += ` · ${pad(d.h)}:${pad(d.mi)}`;
     return s;
   }
   function fmtCoords(g) {
@@ -35,15 +20,34 @@
   function manualOf(s) {
     return String((s && s.manualPlace) || "").trim();
   }
+  function hasEdit(item) {
+    return !!(item && item.edit);
+  }
 
-  // Data e luogo di una foto, con le alternative quando i dati della foto mancano:
-  // data -> EXIF, poi nome del file (IMG_20240315_...), poi data del file (se attivo);
-  // luogo -> GPS della foto, poi luogo scritto a mano.
-  function infoOf(item, s) {
+  // Data e luogo di una foto.
+  // Priorità data:  modifica a mano > EXIF > nome del file > data del file (se attivo)
+  // Priorità luogo: modifica a mano > GPS della foto > luogo scritto nelle impostazioni
+  // `ignoreEdit` serve a mostrare i valori "originali" nella finestra di modifica.
+  function infoOf(item, s, ignoreEdit) {
     const e = item.exif || {};
+    const ed = (!ignoreEdit && item.edit) || {};
     let date = e.date || item.nameDate || null;
     if (!date && s && s.infoFileDate) date = item.fileDate || null;
-    return { date, gps: e.gps || null, manual: manualOf(s) };
+    if (ed.date) {
+      date = { y: ed.date.y, mo: ed.date.mo, d: ed.date.d, h: date ? date.h : null, mi: date ? date.mi : null };
+    }
+    let timeEdited = false;
+    if (ed.time && date) {
+      date = Object.assign({}, date, { h: ed.time.h, mi: ed.time.mi });
+      timeEdited = true;
+    }
+    return {
+      date,
+      timeEdited,
+      gps: e.gps || null,
+      manual: manualOf(s),
+      place: ed.place || "",
+    };
   }
 
   // Righe di testo da scrivere sulla foto (max 2): data/ora e luogo.
@@ -51,18 +55,14 @@
     if (!s.infoEnabled) return [];
     const i = infoOf(item, s),
       out = [];
-    if (s.infoDate && i.date) out.push(fmtDate(i.date, s.infoTime));
+    if (s.infoDate && i.date) out.push(fmtDate(i.date, s.infoTime || i.timeEdited));
     if (s.infoPlace) {
-      if (i.gps) {
+      if (i.place) out.push(i.place);
+      else if (i.gps) {
         if (s.infoLookup) {
-          // Con la ricerca attiva si aspetta il nome; se non lo trova, coordinate.
           if (item.placeDone) out.push(item.place || fmtCoords(i.gps));
-        } else {
-          out.push(fmtCoords(i.gps));
-        }
-      } else if (i.manual) {
-        out.push(i.manual);
-      }
+        } else out.push(fmtCoords(i.gps));
+      } else if (i.manual) out.push(i.manual);
     }
     return out;
   }
@@ -72,40 +72,33 @@
     const i = infoOf(item, s);
     const parts = [];
     if (i.date) parts.push(fmtDate(i.date, true));
-    if (i.gps) parts.push(item.place || fmtCoords(i.gps));
+    if (i.place) parts.push(i.place);
+    else if (i.gps) parts.push(item.place || fmtCoords(i.gps));
     else if (i.manual) parts.push(i.manual);
     return parts.length ? parts.join(" · ") : null;
   }
 
-  // Consiglio per chi non vede il luogo, adatto al telefono in uso.
+  // Valori originali (senza modifiche) per la finestra di modifica.
+  function original(item, s) {
+    const i = infoOf(item, s, true);
+    const place = i.gps ? item.place || fmtCoords(i.gps) : i.manual || "";
+    return { date: i.date, place };
+  }
+
   function platform() {
     const ua = navigator.userAgent || "";
-    if (
-      /iPhone|iPad|iPod/.test(ua) ||
-      (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
-    )
-      return "ios";
+    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
     if (/Android/i.test(ua)) return "android";
     return "desktop";
   }
   function missingHint() {
     const p = platform();
     if (p === "ios")
-      return "iPhone: nella finestra delle foto tocca «Opzioni» in basso e attiva «Posizione», poi scegli le foto. Oppure scrivi il luogo a mano nelle impostazioni.";
+      return "iPhone: nella finestra delle foto tocca «Opzioni» in basso e attiva «Posizione». Oppure scrivi il luogo a mano.";
     if (p === "android")
-      return "Android: la galleria toglie il luogo dalle foto. Usa «Scegli da File» e cerca le foto in DCIM/Camera, oppure scrivi il luogo a mano nelle impostazioni.";
-    return "Queste foto non contengono il luogo (GPS). Puoi scriverlo a mano nelle impostazioni.";
+      return "Android: la galleria toglie il luogo dalle foto. Usa «Scegli da File» e cerca in DCIM/Camera, oppure scrivi il luogo a mano.";
+    return "Queste foto non contengono il luogo (GPS). Puoi scriverlo a mano.";
   }
 
-  LS.stamp = {
-    lines,
-    summary,
-    infoOf,
-    manualOf,
-    platform,
-    missingHint,
-    fmtDate,
-    fmtCoords,
-    wantsLookup,
-  };
+  LS.stamp = { lines, summary, infoOf, original, hasEdit, manualOf, platform, missingHint, fmtDate, fmtCoords, wantsLookup };
 })(window);

@@ -1,11 +1,12 @@
 // Logo Stamp: cache dell'app per usarla anche offline. Cambia VERSION quando aggiorni i file.
-const VERSION = "logo-stamp-v6";
+const VERSION = "logo-stamp-v7";
 const SHELL = [
   "./",
   "css/animations.css",
   "css/base.css",
   "css/components/card.css",
   "css/components/dropzone.css",
+  "css/components/edit-modal.css",
   "css/components/export-bar.css",
   "css/components/gallery.css",
   "css/components/header.css",
@@ -28,6 +29,7 @@ const SHELL = [
   "index.html",
   "js/components/card.js",
   "js/components/dropzone.js",
+  "js/components/edit-modal.js",
   "js/components/export-bar.js",
   "js/components/gallery.js",
   "js/components/header.js",

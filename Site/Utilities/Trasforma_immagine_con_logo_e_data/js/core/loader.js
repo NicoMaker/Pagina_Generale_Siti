@@ -63,7 +63,7 @@
         img.onload = async () => {
           let exifData = null;
           try {
-            if (LS.exif && LS.exif.read) exifData = await LS.exif.read(file);
+            exifData = await LS.exif.read(file);
           } catch (e) {
             console.warn("EXIF err", e);
           }
@@ -99,12 +99,13 @@
             url,
             thumbUrl: thumbDataUrl,
             exif: exifData || {},
-            date:
-              exifData && exifData.date
-                ? exifData.date
-                : file.lastModified
-                  ? new Date(file.lastModified)
-                  : null,
+            nameDate: LS.exif.dateFromName(file.name),
+            fileDate: file.lastModified
+              ? LS.exif.parts(new Date(file.lastModified), true)
+              : null,
+            edit: null,
+            selected: false,
+            date: null, // data effettiva (per ordinare): la calcola lo store
           });
         };
 
@@ -128,7 +129,7 @@
         const blob = await entry.async("blob");
         extracted.push(
           new File([blob], entry.name.split("/").pop(), {
-            type: blob.type || "image/jpeg",
+            type: LS.utils.MIME[LS.utils.extOf(entry.name)] || "image/jpeg",
           }),
         );
       }

@@ -11,6 +11,7 @@
         '<div class="gallery__head">' +
         '<h2>Anteprima <span class="count" data-count></span></h2>' +
         '<div class="row">' +
+        '<button class="btn btn--sm" type="button" data-edit-bulk>Luogo e data…</button>' +
         '<button class="btn btn--ghost btn--sm" type="button" data-sort>Ordina per data</button>' +
         '<label class="check"><input type="checkbox" data-all><span>Seleziona tutte</span></label>' +
         '<button class="btn btn--ghost btn--sm" type="button" data-clear>Svuota</button>' +
@@ -25,6 +26,9 @@
       });
       this.$("[data-clear]").addEventListener("click", () => {
         LS.store.clearImages();
+      });
+      this.$("[data-edit-bulk]").addEventListener("click", () => {
+        LS.actions.edit();
       });
       this.$("[data-sort]").addEventListener("click", () => {
         LS.store.sortImages();
@@ -109,6 +113,13 @@
       const all = this.$("[data-all]");
       all.checked = images.length > 0 && selected === images.length;
       all.indeterminate = selected > 0 && selected < images.length;
+      const eb = this.$("[data-edit-bulk]");
+      eb.textContent =
+        selected > 0
+          ? `Luogo e data (${selected})…`
+          : images.length > 1
+            ? "Luogo e data di tutte…"
+            : "Luogo e data…";
     }
   }
   customElements.define("ls-gallery", LSGallery);

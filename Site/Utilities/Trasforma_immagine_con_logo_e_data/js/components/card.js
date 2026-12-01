@@ -7,12 +7,8 @@
   class LSCard extends LS.Element {
     render() {
       const it = this.item;
-      const dateStr = it.date
-        ? it.date.toLocaleDateString("it-IT", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-          })
+      const dateStr = it.fileDate
+        ? LS.stamp.fmtDate(it.fileDate, false)
         : "";
 
       this.innerHTML = `<article class="tile">
@@ -20,6 +16,7 @@
           <button class="tile__open" type="button" data-open aria-label="Apri anteprima di ${esc(it.name)}">
             <canvas></canvas>
           </button>
+          <span class="tile__edited" data-edited hidden>Modificata</span>
           <label class="tile__check" title="Seleziona">
             <input type="checkbox" data-sel aria-label="Seleziona ${esc(it.name)}">
             <span></span>
@@ -29,11 +26,15 @@
           <div class="tile__name" title="${esc(it.path)}">${esc(it.name)}</div>
           <div class="tile__meta">
             ${it.w}×${it.h} · ${LS.utils.formatBytes(it.size)} 
-            ${dateStr ? `· <strong>${dateStr}</strong>` : ""}
+            ${dateStr ? `· file del ${dateStr}` : ""}
           </div>
           <div class="tile__info" data-info></div>
         </div>
         <div class="tile__actions">
+          <button class="btn btn--sm btn--edit" type="button" data-edit title="Cambia luogo, data e ora">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>
+            Luogo e data
+          </button>
           <button class="btn btn--sm" type="button" data-dl>Scarica</button>
           <button class="btn btn--ghost btn--sm btn--icon" type="button" data-rm aria-label="Rimuovi ${esc(it.name)}">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
@@ -55,6 +56,10 @@
         document.dispatchEvent(
           new CustomEvent("ls:preview", { detail: { id } }),
         );
+      });
+
+      this.$("[data-edit]").addEventListener("click", () => {
+        LS.actions.edit([id]);
       });
 
       this.$("[data-dl]").addEventListener("click", () => {
@@ -131,13 +136,16 @@
       };
       thumbImg.src = it.thumbUrl;
 
+      const edited = this.$("[data-edited]");
+      if (edited) edited.hidden = !LS.stamp.hasEdit(it);
+
       // Aggiorna il testo informativo sotto l'immagine
       const info = this.$("[data-info]");
       if (info) {
         const text = LS.stamp.summary(it, st.settings);
         const i = LS.stamp.infoOf(it, st.settings);
         info.textContent =
-          text && !i.gps && !i.manual
+          text && !i.gps && !i.manual && !i.place
             ? `${text} · senza luogo`
             : text || "Nessun dato di data o luogo";
         info.classList.toggle("is-empty", !text);

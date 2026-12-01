@@ -42,6 +42,7 @@
         [["A"], "Seleziona tutte"],
         [["Esc"], "Deseleziona"],
         [["Canc"], "Rimuovi (selezionate o in evidenza)"],
+        [["I"], "Luogo, data e ora (selezionate o tutte)"],
         [["Shift", "Canc"], "Svuota tutto"],
       ],
     ],
@@ -57,9 +58,9 @@
     [
       "Esportare",
       [
-        [[MOD, "S"], "Scarica tutto (ZIP)"],
-        [[MOD, "Shift", "S"], "Scarica ZIP"],
-        [[MOD, ALT, "S"], "Scarica immagini singole"],
+        [[MOD, "S"], "Scarica (come scelto nella barra)"],
+        [[MOD, "Shift", "S"], "Scarica solo ZIP"],
+        [[MOD, ALT, "S"], "Scarica solo immagini singole"],
       ],
     ],
     [
@@ -97,13 +98,13 @@
     );
   }
   function exportVia(kind) {
-    const btn = document.querySelector(`ls-export-bar [data-${kind}]`);
+    const go = document.querySelector("ls-export-bar [data-go]");
     const bar = document.querySelector("ls-export-bar .bar");
-    if (!btn || bar.hidden) {
+    if (!go || bar.hidden) {
       LS.toast("Aggiungi prima qualche foto.", "info");
       return;
     }
-    if (btn.disabled) {
+    if (go.disabled) {
       LS.toast(
         LS.store.state.busy
           ? "C’è già un’operazione in corso."
@@ -112,7 +113,7 @@
       );
       return;
     }
-    btn.click();
+    LS.actions.download(kind === "all" ? undefined : kind);
   }
   function navigate(key, e) {
     const tiles = Array.prototype.slice.call(
@@ -214,6 +215,7 @@
         return;
       }
       const typing = isTyping(e.target);
+      if (document.querySelector("ls-edit-modal dialog[open]")) return;
 
       if (mod) {
         if (low === "s") {
@@ -241,6 +243,7 @@
 
       let handled = true;
       if (low === "?" || low === "h") this.open();
+      else if (low === "i") LS.actions.edit();
       else if (low === "o") click("[data-in-images]");
       else if (low === "z") click("[data-in-zip]");
       else if (low === "f") click("[data-in-folder]");
