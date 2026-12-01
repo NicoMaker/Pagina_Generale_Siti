@@ -59,7 +59,12 @@
       const mode = loadMode();
       if (mode) settings.exportMode = mode;
       settings.sortByDate = loadSort();
-      this.state = { images: [], logo: null, settings: derive(settings), busy: null };
+      this.state = {
+        images: [],
+        logo: null,
+        settings: derive(settings),
+        busy: null,
+      };
       this.listeners = {};
     }
 
@@ -73,7 +78,8 @@
       this.listeners[event] = this.listeners[event].filter((fn) => fn !== cb);
     }
     emit(event, data) {
-      if (this.listeners[event]) this.listeners[event].forEach((cb) => cb(data));
+      if (this.listeners[event])
+        this.listeners[event].forEach((cb) => cb(data));
     }
 
     // --- IMMAGINI ---
@@ -166,7 +172,8 @@
 
     // --- LOGO ---
     setLogo(logo) {
-      if (this.state.logo && this.state.logo.url) URL.revokeObjectURL(this.state.logo.url);
+      if (this.state.logo && this.state.logo.url)
+        URL.revokeObjectURL(this.state.logo.url);
       this.state.logo = logo;
       this.emit("logo", logo);
     }
@@ -176,14 +183,18 @@
       Object.assign(this.state.settings, patch);
       derive(this.state.settings);
       try {
-        if (patch.exportMode) localStorage.setItem("ls-export-mode", patch.exportMode);
-        if ("sortByDate" in patch) localStorage.setItem("ls-sort-date", patch.sortByDate ? "1" : "0");
+        if (patch.exportMode)
+          localStorage.setItem("ls-export-mode", patch.exportMode);
+        if ("sortByDate" in patch)
+          localStorage.setItem("ls-sort-date", patch.sortByDate ? "1" : "0");
       } catch (e) {}
       this.emit("settings", this.state.settings);
     }
     resetSettings() {
       const { exportMode, sortByDate } = this.state.settings;
-      this.state.settings = derive(Object.assign(DEFAULTS(), { exportMode, sortByDate }));
+      this.state.settings = derive(
+        Object.assign(DEFAULTS(), { exportMode, sortByDate }),
+      );
       this.emit("settings", this.state.settings);
     }
 

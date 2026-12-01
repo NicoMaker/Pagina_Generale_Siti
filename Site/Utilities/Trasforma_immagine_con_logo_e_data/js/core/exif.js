@@ -135,7 +135,11 @@
         off++;
         continue;
       }
-      if (marker === 0xd8 || marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) {
+      if (
+        marker === 0xd8 ||
+        marker === 0x01 ||
+        (marker >= 0xd0 && marker <= 0xd7)
+      ) {
         off += 2;
         continue;
       }
@@ -156,7 +160,8 @@
   LS.exif.read = async function (file) {
     try {
       const name = file.name || "";
-      if (!/\.jpe?g$/i.test(name) && !/jpeg/i.test(file.type || "")) return null;
+      if (!/\.jpe?g$/i.test(name) && !/jpeg/i.test(file.type || ""))
+        return null;
       const buf = await file.slice(0, 512 * 1024).arrayBuffer();
       return parseJpeg(new DataView(buf));
     } catch (e) {

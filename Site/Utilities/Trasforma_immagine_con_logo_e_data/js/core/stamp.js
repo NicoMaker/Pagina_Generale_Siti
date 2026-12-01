@@ -3,12 +3,26 @@
   "use strict";
   const LS = (global.LS = global.LS || {});
 
-  const MESI = ["gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic"];
+  const MESI = [
+    "gen",
+    "feb",
+    "mar",
+    "apr",
+    "mag",
+    "giu",
+    "lug",
+    "ago",
+    "set",
+    "ott",
+    "nov",
+    "dic",
+  ];
   const pad = (n) => String(n).padStart(2, "0");
 
   function fmtDate(d, withTime) {
     let s = `${d.d} ${MESI[d.mo - 1]} ${d.y}`;
-    if (withTime && d.h !== null && d.h !== undefined) s += ` · ${pad(d.h)}:${pad(d.mi)}`;
+    if (withTime && d.h !== null && d.h !== undefined)
+      s += ` · ${pad(d.h)}:${pad(d.mi)}`;
     return s;
   }
   function fmtCoords(g) {
@@ -34,7 +48,13 @@
     let date = e.date || item.nameDate || null;
     if (!date && s && s.infoFileDate) date = item.fileDate || null;
     if (ed.date) {
-      date = { y: ed.date.y, mo: ed.date.mo, d: ed.date.d, h: date ? date.h : null, mi: date ? date.mi : null };
+      date = {
+        y: ed.date.y,
+        mo: ed.date.mo,
+        d: ed.date.d,
+        h: date ? date.h : null,
+        mi: date ? date.mi : null,
+      };
     }
     let timeEdited = false;
     if (ed.time && date) {
@@ -55,7 +75,8 @@
     if (!s.infoEnabled) return [];
     const i = infoOf(item, s),
       out = [];
-    if (s.infoDate && i.date) out.push(fmtDate(i.date, s.infoTime || i.timeEdited));
+    if (s.infoDate && i.date)
+      out.push(fmtDate(i.date, s.infoTime || i.timeEdited));
     if (s.infoPlace) {
       if (i.place) out.push(i.place);
       else if (i.gps) {
@@ -87,7 +108,11 @@
 
   function platform() {
     const ua = navigator.userAgent || "";
-    if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return "ios";
+    if (
+      /iPhone|iPad|iPod/.test(ua) ||
+      (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
+    )
+      return "ios";
     if (/Android/i.test(ua)) return "android";
     return "desktop";
   }
@@ -100,5 +125,17 @@
     return "Queste foto non contengono il luogo (GPS). Puoi scriverlo a mano.";
   }
 
-  LS.stamp = { lines, summary, infoOf, original, hasEdit, manualOf, platform, missingHint, fmtDate, fmtCoords, wantsLookup };
+  LS.stamp = {
+    lines,
+    summary,
+    infoOf,
+    original,
+    hasEdit,
+    manualOf,
+    platform,
+    missingHint,
+    fmtDate,
+    fmtCoords,
+    wantsLookup,
+  };
 })(window);

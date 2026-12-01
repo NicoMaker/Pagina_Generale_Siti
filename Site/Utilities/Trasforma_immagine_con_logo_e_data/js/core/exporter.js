@@ -26,7 +26,11 @@
     const baseName = item.name.replace(/\.[^.]+$/, "") || "immagine";
     let prefix = "";
     if (settings.sortByDate && order) {
-      prefix = String(order.index + 1).padStart(Math.max(3, String(order.total).length), "0") + "-";
+      prefix =
+        String(order.index + 1).padStart(
+          Math.max(3, String(order.total).length),
+          "0",
+        ) + "-";
     }
     return `${prefix}${baseName}${settings.suffix || "-logo"}${extensionFor(mime)}`;
   }
@@ -34,7 +38,8 @@
   LS.exporter = {
     async renderCanvas(it, logo, settings, maxSize, options) {
       const src = it.url || it.thumbUrl;
-      if (!src) throw new Error(`Immagine sorgente non disponibile: ${it.name}`);
+      if (!src)
+        throw new Error(`Immagine sorgente non disponibile: ${it.name}`);
 
       const img = await LS.loader.loadImage(src);
       const scale = maxSize ? Math.min(1, maxSize / img.naturalWidth) : 1;
@@ -66,7 +71,10 @@
         canvas.toBlob(
           (blob) => {
             if (blob) resolve(blob);
-            else reject(new Error(`Impossibile codificare l’immagine: ${it.name}`));
+            else
+              reject(
+                new Error(`Impossibile codificare l’immagine: ${it.name}`),
+              );
           },
           requestedType,
           requestedType === "image/png" ? undefined : quality,
@@ -75,7 +83,8 @@
     },
 
     async downloadOne(it, silent = false, order) {
-      if (!it || !it.name) throw new Error("Immagine non valida per l’esportazione");
+      if (!it || !it.name)
+        throw new Error("Immagine non valida per l’esportazione");
       const { logo, settings } = LS.store.state;
       const blob = await this.renderBlob(it, logo, settings);
       const filename = outputName(it, settings, blob.type, order);
@@ -105,13 +114,17 @@
 
           try {
             const blob = await this.renderBlob(item, logo, settings);
-            const desiredName = outputName(item, settings, blob.type, { index: i, total });
+            const desiredName = outputName(item, settings, blob.type, {
+              index: i,
+              total,
+            });
             const count = (usedNames.get(desiredName) || 0) + 1;
             usedNames.set(desiredName, count);
             const dot = desiredName.lastIndexOf(".");
-            const fileName = count === 1
-              ? desiredName
-              : `${desiredName.slice(0, dot)} (${count})${desiredName.slice(dot)}`;
+            const fileName =
+              count === 1
+                ? desiredName
+                : `${desiredName.slice(0, dot)} (${count})${desiredName.slice(dot)}`;
             zip.file(fileName, blob);
             added++;
           } catch (error) {
@@ -119,7 +132,8 @@
           }
         }
 
-        if (added === 0) throw new Error("Nessuna immagine è stata esportata correttamente");
+        if (added === 0)
+          throw new Error("Nessuna immagine è stata esportata correttamente");
 
         LS.store.emit("busy", { label: "Genero lo ZIP", done: total, total });
         const content = await zip.generateAsync(
@@ -133,7 +147,10 @@
             });
           },
         );
-        LS.utils.downloadBlob(content, `Logo-Stamp-${LS.utils.timestamp()}.zip`);
+        LS.utils.downloadBlob(
+          content,
+          `Logo-Stamp-${LS.utils.timestamp()}.zip`,
+        );
         return content;
       } finally {
         LS.store.emit("busy", null);

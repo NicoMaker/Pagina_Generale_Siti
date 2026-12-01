@@ -7,9 +7,7 @@
   class LSCard extends LS.Element {
     render() {
       const it = this.item;
-      const dateStr = it.fileDate
-        ? LS.stamp.fmtDate(it.fileDate, false)
-        : "";
+      const dateStr = it.fileDate ? LS.stamp.fmtDate(it.fileDate, false) : "";
 
       this.innerHTML = `<article class="tile">
         <div class="tile__media">

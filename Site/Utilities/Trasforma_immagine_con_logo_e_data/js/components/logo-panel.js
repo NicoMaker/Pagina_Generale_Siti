@@ -19,16 +19,16 @@
         '<div class="logo-drop__stage checker">' +
         '<img data-preview alt="Anteprima del logo" hidden>' +
         '<div class="logo-drop__empty" data-empty>' +
-        '<strong>Trascina qui il logo</strong>' +
-        '<span>o clicca per sceglierlo · PNG, SVG, WebP, JPG</span>' +
-        '</div></div></div>' +
+        "<strong>Trascina qui il logo</strong>" +
+        "<span>o clicca per sceglierlo · PNG, SVG, WebP, JPG</span>" +
+        "</div></div></div>" +
         '<div class="row">' +
         '<button class="btn" type="button" data-pick>Carica logo</button>' +
         '<button class="btn btn--ghost" type="button" data-sample>Logo di esempio</button>' +
         '<button class="btn btn--ghost" type="button" data-remove hidden>Rimuovi</button>' +
-        '</div>' +
+        "</div>" +
         '<input type="file" accept="image/*,.svg" hidden data-file>' +
-        '</section>';
+        "</section>";
 
       const self = this;
       const drop = this.$("[data-logo-drop]");
@@ -49,9 +49,14 @@
         input.value = "";
       });
       this.$("[data-sample]").addEventListener("click", () => {
-        self.setLogo(new Blob([SAMPLE_SVG], { type: "image/svg+xml" }), "logo-esempio.svg");
+        self.setLogo(
+          new Blob([SAMPLE_SVG], { type: "image/svg+xml" }),
+          "logo-esempio.svg",
+        );
       });
-      this.$("[data-remove]").addEventListener("click", () => LS.store.setLogo(null));
+      this.$("[data-remove]").addEventListener("click", () =>
+        LS.store.setLogo(null),
+      );
 
       ["dragenter", "dragover"].forEach((evt) => {
         drop.addEventListener(evt, (e) => {
@@ -64,8 +69,10 @@
       });
       drop.addEventListener("drop", (e) => {
         e.preventDefault();
-        const f = Array.from(e.dataTransfer.files || []).find((file) =>
-          /^image\//.test(file.type) || /\.(svg|png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name),
+        const f = Array.from(e.dataTransfer.files || []).find(
+          (file) =>
+            /^image\//.test(file.type) ||
+            /\.(svg|png|jpe?g|webp|gif|bmp|avif)$/i.test(file.name),
         );
         if (f) self.setLogo(f, f.name);
         else LS.toast("Trascina un file immagine valido.", "error");
@@ -87,7 +94,10 @@
         if ((blob.type && blob.type.includes("svg")) || /\.svg$/i.test(name)) {
           try {
             const text = await blob.text();
-            const match = /viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(text);
+            const match =
+              /viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i.exec(
+                text,
+              );
             if (match && Number(match[1]) > 0 && Number(match[2]) > 0) {
               w = Number(match[1]);
               h = Number(match[2]);

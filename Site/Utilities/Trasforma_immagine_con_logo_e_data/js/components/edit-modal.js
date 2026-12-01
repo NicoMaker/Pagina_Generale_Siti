@@ -5,7 +5,8 @@
 
   const pad = (n) => String(n).padStart(2, "0");
   const dateToInput = (d) => (d ? `${d.y}-${pad(d.mo)}-${pad(d.d)}` : "");
-  const timeToInput = (d) => (d && d.h !== null && d.h !== undefined ? `${pad(d.h)}:${pad(d.mi)}` : "");
+  const timeToInput = (d) =>
+    d && d.h !== null && d.h !== undefined ? `${pad(d.h)}:${pad(d.mi)}` : "";
 
   class LSEditModal extends LS.Element {
     render() {
@@ -26,7 +27,7 @@
         '<div class="field"><label for="e-date">Data</label><input id="e-date" class="input" type="date" data-date></div>' +
         '<div class="field"><label for="e-time">Ora (facoltativa)</label><input id="e-time" class="input" type="time" data-time></div>' +
         "</div>" +
-        '<small data-orig></small>' +
+        "<small data-orig></small>" +
         '<small class="edit__note" data-note></small>' +
         '<div class="edit__actions">' +
         '<button class="btn btn--ghost" type="button" data-reset>Ripristina originali</button>' +
@@ -97,7 +98,9 @@
       this.bulk = bulk;
       const first = list[0];
 
-      this.$("[data-title]").textContent = bulk ? `Modifica ${list.length} foto` : "Luogo, data e ora";
+      this.$("[data-title]").textContent = bulk
+        ? `Modifica ${list.length} foto`
+        : "Luogo, data e ora";
       this.$("[data-sub]").textContent = bulk
         ? "Compila solo ciò che vuoi cambiare: i campi vuoti restano come sono su ogni foto."
         : first.name;
@@ -105,7 +108,9 @@
       const ed = bulk ? {} : first.edit || {};
       this.$("[data-place]").value = ed.place || "";
       this.$("[data-date]").value = dateToInput(ed.date);
-      this.$("[data-time]").value = ed.time ? `${pad(ed.time.h)}:${pad(ed.time.mi)}` : "";
+      this.$("[data-time]").value = ed.time
+        ? `${pad(ed.time.h)}:${pad(ed.time.mi)}`
+        : "";
 
       const o = LS.stamp.original(first, s);
       const bits = [];
@@ -183,7 +188,10 @@
       if ((d.date || d.time) && !st.infoDate) patch.infoDate = true;
       if (Object.keys(patch).length) LS.store.updateSettings(patch);
       const n = this.ids.length;
-      LS.toast(n > 1 ? `Modifiche applicate a ${n} foto` : "Modifiche applicate", "success");
+      LS.toast(
+        n > 1 ? `Modifiche applicate a ${n} foto` : "Modifiche applicate",
+        "success",
+      );
       this.$("dialog").close();
     }
   }

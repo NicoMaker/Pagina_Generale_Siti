@@ -27,7 +27,9 @@
         `<button class="btn btn--primary" type="button" data-go>${ICON}<span data-go-label>Scarica</span></button>` +
         "</div></div>";
 
-      this.$("[data-go]").addEventListener("click", () => LS.actions.download());
+      this.$("[data-go]").addEventListener("click", () =>
+        LS.actions.download(),
+      );
       this.$("[data-sort-date]").addEventListener("change", (e) =>
         LS.store.updateSettings({ sortByDate: e.target.checked }),
       );
@@ -38,7 +40,9 @@
     }
 
     mounted() {
-      ["images", "selection", "busy", "logo", "settings", "meta"].forEach((evt) => this.listen(evt, this.update));
+      ["images", "selection", "busy", "logo", "settings", "meta"].forEach(
+        (evt) => this.listen(evt, this.update),
+      );
       this.update();
     }
 
@@ -55,24 +59,32 @@
         ? `${sel} di ${n} selezionate`
         : n + (n === 1 ? " immagine" : " immagini");
 
-      const ready = (!!st.logo && st.settings.logoEnabled) || st.settings.infoEnabled;
+      const ready =
+        (!!st.logo && st.settings.logoEnabled) || st.settings.infoEnabled;
       const hint = !ready
         ? "Carica un logo o attiva data o luogo per poter scaricare"
         : mode === "zip"
           ? "Un unico file ZIP con tutte le foto"
           : mode === "images"
-            ? count > 1 ? "Ogni foto viene scaricata come file separato" : ""
+            ? count > 1
+              ? "Ogni foto viene scaricata come file separato"
+              : ""
             : "Un file ZIP e anche ogni foto separata";
-      this.$("[data-hint]").textContent = sel && ready ? `${hint ? hint + " · " : ""}solo le selezionate` : hint;
+      this.$("[data-hint]").textContent =
+        sel && ready ? `${hint ? hint + " · " : ""}solo le selezionate` : hint;
 
       this.$("[data-sort-date]").checked = !!st.settings.sortByDate;
-      this.$$("[data-mode]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.mode === mode)));
+      this.$$("[data-mode]").forEach((b) =>
+        b.setAttribute("aria-checked", String(b.dataset.mode === mode)),
+      );
 
       const label =
         mode === "zip"
           ? `Scarica ZIP (${count})`
           : mode === "images"
-            ? count > 1 ? `Scarica ${count} immagini` : "Scarica immagine"
+            ? count > 1
+              ? `Scarica ${count} immagini`
+              : "Scarica immagine"
             : `Scarica ZIP + ${count > 1 ? count + " immagini" : "immagine"}`;
       this.$("[data-go-label]").textContent = label;
       this.$("[data-go]").disabled = !!st.busy || !ready;

@@ -36,7 +36,8 @@
       let row = 0;
       for (let y = -diag / 2; y < diag / 2; y += stepY, row++) {
         const shift = row % 2 ? stepX / 2 : 0;
-        for (let x = -diag / 2 - shift; x < diag / 2; x += stepX) ctx.drawImage(img, x, y, w, h);
+        for (let x = -diag / 2 - shift; x < diag / 2; x += stepX)
+          ctx.drawImage(img, x, y, w, h);
       }
     } else {
       const m = (s.margin / 100) * W;
@@ -57,7 +58,10 @@
     const fs = Math.max(8, (s.infoSize / 100) * W);
     const lh = fs * 1.28;
     const m = Math.max(0.02 * W, (s.margin / 100) * W);
-    const corner = s.infoPosition === "auto" || !s.infoPosition ? autoCorner(s, hasLogo) : s.infoPosition;
+    const corner =
+      s.infoPosition === "auto" || !s.infoPosition
+        ? autoCorner(s, hasLogo)
+        : s.infoPosition;
     const v = corner[0], // t | b
       hz = corner[1]; // l | c | r
 

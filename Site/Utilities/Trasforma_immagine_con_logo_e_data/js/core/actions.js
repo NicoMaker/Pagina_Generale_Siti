@@ -15,9 +15,12 @@
       }
       store.setBusy({ label: "Carico...", done: 0, total: files.length });
       try {
-        const processed = await LS.loader.process(files, (label, done, total) => {
-          store.setBusy({ label, done, total });
-        });
+        const processed = await LS.loader.process(
+          files,
+          (label, done, total) => {
+            store.setBusy({ label, done, total });
+          },
+        );
         if (processed.length === 0) {
           LS.toast("Nessuna immagine valida trovata.", "error");
           return;
@@ -47,13 +50,19 @@
           mode === "zip"
             ? "ZIP scaricato"
             : mode === "images"
-              ? imgs.length === 1 ? "Immagine scaricata" : `${imgs.length} immagini scaricate`
+              ? imgs.length === 1
+                ? "Immagine scaricata"
+                : `${imgs.length} immagini scaricate`
               : "ZIP e immagini scaricati",
           "success",
         );
       } catch (err) {
         console.error(err);
-        LS.toast("Download non riuscito: " + (err && err.message ? err.message : "errore sconosciuto"), "error");
+        LS.toast(
+          "Download non riuscito: " +
+            (err && err.message ? err.message : "errore sconosciuto"),
+          "error",
+        );
       } finally {
         store.setBusy(null);
       }
@@ -63,15 +72,26 @@
     async exportImages(list) {
       const imgs = list || LS.store.downloadList();
       for (let i = 0; i < imgs.length; i++) {
-        LS.store.setBusy({ label: "Scarico le immagini", done: i, total: imgs.length });
-        await LS.exporter.downloadOne(imgs[i], true, { index: i, total: imgs.length });
+        LS.store.setBusy({
+          label: "Scarico le immagini",
+          done: i,
+          total: imgs.length,
+        });
+        await LS.exporter.downloadOne(imgs[i], true, {
+          index: i,
+          total: imgs.length,
+        });
         if (i < imgs.length - 1) await LS.utils.sleep(GAP_BETWEEN_DOWNLOADS);
       }
     },
 
     async exportZip(list) {
       const imgs = list || LS.store.downloadList();
-      LS.store.setBusy({ label: "Preparo lo ZIP", done: 0, total: imgs.length });
+      LS.store.setBusy({
+        label: "Preparo lo ZIP",
+        done: 0,
+        total: imgs.length,
+      });
       await LS.exporter.generateZip(imgs);
     },
 
@@ -91,9 +111,12 @@
 
     // Apre la finestra "luogo, data e ora": una foto (id) o più foto (selezionate / tutte).
     edit(ids) {
-      const list = ids && ids.length ? ids : LS.store.targets().map((i) => i.id);
+      const list =
+        ids && ids.length ? ids : LS.store.targets().map((i) => i.id);
       if (!list.length) return;
-      document.dispatchEvent(new CustomEvent("ls:edit", { detail: { ids: list } }));
+      document.dispatchEvent(
+        new CustomEvent("ls:edit", { detail: { ids: list } }),
+      );
     },
   };
 })();
