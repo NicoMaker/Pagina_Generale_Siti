@@ -267,3 +267,11 @@
   color: var(--muted);
   font-size: 13px;
 }
+
+/* Elenco di tutte le categorie: scorre dentro il pannello */
+.top-list {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 10px;
+  scrollbar-width: thin;
+}

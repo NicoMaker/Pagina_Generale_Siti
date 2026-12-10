@@ -103,7 +103,7 @@
         },
         {
           "name": "Valore Titoli di Borsa",
-          "link": "Site/Borsa/Valore Titoli/index.html"
+          "link": "Site/Borsa/Valore Titoli/Index.html"
         },
         {
           "name": "Immunizzazione Finanziaria",
@@ -144,7 +144,7 @@
         },
         {
           "name": "Differenza Tra due Date",
-          "link": "Site/Calendario/Differenza_Tra_Due_Date/index.html"
+          "link": "Site/Calendario/Differenza_Tra_due_date/index.html"
         }
       ]
     },
@@ -198,7 +198,7 @@
         },
         {
           "name": "Indovinello dei Dinosauri",
-          "link": "Site/Giochi/Dino-Game/Index.html"
+          "link": "Site/Giochi/Dino-Game/index.html"
         },
         {
           "name": "Generazione 4 Lettere Casuali",
@@ -218,7 +218,7 @@
         },
         {
           "name": "Rotella Movimentata",
-          "link": "Site/Giochi/Rotella Movimentata/index.html"
+          "link": "Site/Giochi/Rotella Movimentata/Index.html"
         },
         {
           "name": "Casinò",
@@ -287,7 +287,7 @@
         },
         {
           "name": "Info Stato",
-          "link": "Site/Info_Paesi_Stati/Stati_info/index.html"
+          "link": "Site/Info_Paesi_Stati/Stati_Info/index.html"
         },
         {
           "name": "Selettore Fuso Orario in Tempo Reale",
@@ -308,7 +308,7 @@
         },
         {
           "name": "Biografia su Alan Turing",
-          "link": "Site/Math/Biografia su Alan Turing/index.html"
+          "link": "Site/Math/Biografia Su Alan Turing/index.html"
         },
         {
           "name": "Calcolatrice",
@@ -388,7 +388,7 @@
         },
         {
           "name": "Calcolo Trigonometrico",
-          "link": "Site/Math/Trigonometria/index.html"
+          "link": "Site/Math/Trigonometria/Index.html"
         },
         {
           "name": "Teoremi di Euclide",
@@ -522,7 +522,7 @@
         },
         {
           "name": "Lancio dei Dadi con n facce Normale",
-          "link": "Site/Random/Lancio_dei_Dadi_N/index.html"
+          "link": "Site/Random/Lancio_dei_dadi_N/index.html"
         },
         {
           "name": "Estrazione Lettera Casuale",
@@ -571,7 +571,7 @@
       "projects": [
         {
           "name": "Calcola Altezza ideale o Peso Ideale",
-          "link": "Site/Salute/Calcolo_peso_altezza_ideale/index.html"
+          "link": "Site/Salute/Calcolo_peso_altezza_ideale/Index.html"
         },
         {
           "name": "Tracciatore Idratazione Quotidiana",
@@ -631,7 +631,7 @@
       "projects": [
         {
           "name": "Cronometro / Timer",
-          "link": "Site/Utilities/Cronometro_timer/index.html"
+          "link": "Site/Utilities/Cronometro_timer/Index.html"
         },
         {
           "name": "Traduttore",
@@ -663,7 +663,7 @@
         },
         {
           "name": "Ora giorno in tempo reale",
-          "link": "Site/Utilities/Ora_Giorno_Tempo_Reale/index.html"
+          "link": "Site/Utilities/Ora_Giorno_tempo_reale/index.html"
         },
         {
           "name": "Barcode Generator",
@@ -687,11 +687,11 @@
         },
         {
           "name": "Convertitore Colori",
-          "link": "Site/Utilities/Convertitore_di_Colori/index.html"
+          "link": "Site/Utilities/Convertitore_di_colori/index.html"
         },
         {
           "name": "Ricarica Pieno",
-          "link": "Site/Utilities/Ricarica_Pieno/index.html"
+          "link": "Site/Utilities/Ricarica_pieno/index.html"
         },
         {
           "name": "Tracker Abitudini",

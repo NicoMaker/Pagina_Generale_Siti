@@ -1,5 +1,5 @@
 // ==========================================================
-// Tema chiaro / scuro (segue il sistema finché non scegli tu)
+// Tema chiaro / scuro (chiaro di default, come il Portfolio)
 // ==========================================================
 const KEY = "pgs-theme";
 const root = document.documentElement;
@@ -36,17 +36,4 @@ export function initTheme() {
   document
     .getElementById("themeToggleMobile")
     ?.addEventListener("click", toggle);
-
-  // Se l'utente non ha scelto, segui i cambi del sistema
-  window
-    .matchMedia("(prefers-color-scheme: dark)")
-    .addEventListener("change", (e) => {
-      let saved = null;
-      try {
-        saved = localStorage.getItem(KEY);
-      } catch {
-        /* ignorato */
-      }
-      if (!saved) apply(e.matches ? "dark" : "light");
-    });
 }

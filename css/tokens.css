@@ -2,9 +2,9 @@
    Design tokens — colori, font, spazi, raggi, ombre
    ========================================================== */
 :root {
-  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
-  --font-body: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   --radius-s: 8px;
   --radius-m: 14px;
@@ -23,21 +23,22 @@
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f5f4f0;
+  --bg: #f4f7fb;
   --bg-elev: #ffffff;
   --surface: #ffffff;
-  --surface-2: #eeece6;
-  --line: #e2dfd7;
-  --line-strong: #cfcbc0;
-  --text: #16150f;
-  --text-2: #4a483f;
-  --muted: #7a776c;
-  --accent: #ff4f1f;
+  --surface-2: #eaf0f8;
+  --line: #0a192f1f;
+  --line-strong: #0a192f33;
+  --text: #0a192f;
+  --text-2: #2c3e5c;
+  --muted: #4f627d;
+  --accent: #00836f;
+  --accent-2: #4059e0;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(255, 79, 31, 0.1);
-  --ring: rgba(255, 79, 31, 0.35);
-  --shadow-s: 0 1px 2px rgba(22, 21, 15, 0.06);
-  --shadow-m: 0 10px 30px -12px rgba(22, 21, 15, 0.18);
+  --accent-soft: rgba(0, 131, 111, 0.12);
+  --ring: rgba(0, 131, 111, 0.3);
+  --shadow-s: 0 1px 2px rgba(10, 25, 47, 0.06);
+  --shadow-m: 0 20px 44px -26px #0a192f55;
   --tile-l: 42%;
   --tile-a: 0.12;
 }
@@ -45,19 +46,20 @@
 /* Tema scuro */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0f0f0d;
-  --bg-elev: #161613;
-  --surface: #181815;
-  --surface-2: #22211d;
-  --line: #2a2924;
-  --line-strong: #3a3832;
-  --text: #f2f0e9;
-  --text-2: #c9c6bb;
-  --muted: #8f8c80;
-  --accent: #ff6a3d;
-  --accent-ink: #160a05;
-  --accent-soft: rgba(255, 106, 61, 0.14);
-  --ring: rgba(255, 106, 61, 0.4);
+  --bg: #081120;
+  --bg-elev: #0d1a2e;
+  --surface: #0f1d33;
+  --surface-2: #162742;
+  --line: #ffffff18;
+  --line-strong: #ffffff2e;
+  --text: #e8eef8;
+  --text-2: #cdd9ee;
+  --muted: #8fa6c4;
+  --accent: #2fd3b5;
+  --accent-2: #8093ff;
+  --accent-ink: #04201b;
+  --accent-soft: rgba(47, 211, 181, 0.14);
+  --ring: rgba(47, 211, 181, 0.35);
   --shadow-s: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-m: 0 14px 34px -14px rgba(0, 0, 0, 0.7);
   --tile-l: 68%;

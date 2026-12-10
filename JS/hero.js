@@ -1,5 +1,5 @@
 // ==========================================================
-// Hero: statistiche, categorie più grandi, "Sorprendimi"
+// Hero: statistiche, tutte le categorie
 // ==========================================================
 import { animateNumber, escapeHtml } from "./utils.js";
 
@@ -15,12 +15,14 @@ export function initHero({ categories, projects }, catalog) {
     animateNumber(el, values[el.dataset.stat] ?? 0);
   });
 
-  // Top 5 categorie per numero di progetti
-  const top = [...categories]
-    .sort((a, b) => b.projects.length - a.projects.length)
-    .slice(0, 5);
+  // Tutte le categorie, dalla più grande alla più piccola (lista scorrevole)
+  const top = [...categories].sort(
+    (a, b) => b.projects.length - a.projects.length,
+  );
   const max = top[0]?.projects.length || 1;
   const list = document.getElementById("topCategories");
+  list.previousElementSibling.textContent = `Tutte le categorie (${top.length})`;
+  list.tabIndex = 0;
   list.innerHTML = top
     .map(
       (c) => `

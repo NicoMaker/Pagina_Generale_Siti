@@ -14,7 +14,7 @@ js/                     moduli JavaScript, uno per funzionalità
   data.js               caricamento e ordinamento di categories.json
   catalog.js            chip, griglia categorie, progetti, preferiti, recenti
   search.js             ricerca globale e scorciatoie da tastiera
-  hero.js               statistiche, categorie più grandi, "Sorprendimi"
+  hero.js               statistiche, categorie più grandi
   header.js             header, menu mobile, link attivo, torna su
   theme.js              tema chiaro/scuro (segue il sistema)
   preloader.js          preloader breve
@@ -29,8 +29,9 @@ Site/                   tutti i siti (non modificati)
 - **Ricerca globale** su tutti i progetti (ignora accenti e maiuscole), con evidenziazione delle parole trovate. Tasto `/` o `Ctrl+K` per cercare, `Invio` apre il primo risultato, `Esc` svuota.
 - **Chip delle categorie** fissi in alto durante lo scroll, con conteggio dei progetti.
 - **Preferiti** (stella su ogni progetto) e **aperti di recente**, salvati nel browser.
-- **Copia link** di ogni progetto e badge _repo_ / _esterno_.
-- **Sorprendimi**: apre un progetto a caso.
+- **Copia link** di ogni progetto e badge _cartella Site_ / _esterno_.
+- **Filtro Cartella Site / Esterni** per vedere dove si trova ogni sito.
+- **Preferiti per categoria**: solo le categorie con preferiti, con nomi e ricerca.
 - **Filtri nell'indirizzo** (`?cat=Giochi&q=tris`): puoi condividere una categoria o una ricerca.
 - **Tema chiaro/scuro** con logo che cambia di conseguenza.
 - Responsive da 320px in su, accessibile da tastiera, rispetta "riduci animazioni".
