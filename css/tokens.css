@@ -1,0 +1,65 @@
+/* ==========================================================
+   Design tokens — colori, font, spazi, raggi, ombre
+   ========================================================== */
+:root {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-body: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --radius-s: 8px;
+  --radius-m: 14px;
+  --radius-l: 22px;
+  --radius-pill: 999px;
+
+  --container: 1200px;
+  --gutter: clamp(16px, 4vw, 32px);
+  --header-h: 68px;
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 0.25s;
+}
+
+/* Tema chiaro (predefinito) */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f4f0;
+  --bg-elev: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #eeece6;
+  --line: #e2dfd7;
+  --line-strong: #cfcbc0;
+  --text: #16150f;
+  --text-2: #4a483f;
+  --muted: #7a776c;
+  --accent: #ff4f1f;
+  --accent-ink: #ffffff;
+  --accent-soft: rgba(255, 79, 31, 0.1);
+  --ring: rgba(255, 79, 31, 0.35);
+  --shadow-s: 0 1px 2px rgba(22, 21, 15, 0.06);
+  --shadow-m: 0 10px 30px -12px rgba(22, 21, 15, 0.18);
+  --tile-l: 42%;
+  --tile-a: 0.12;
+}
+
+/* Tema scuro */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f0f0d;
+  --bg-elev: #161613;
+  --surface: #181815;
+  --surface-2: #22211d;
+  --line: #2a2924;
+  --line-strong: #3a3832;
+  --text: #f2f0e9;
+  --text-2: #c9c6bb;
+  --muted: #8f8c80;
+  --accent: #ff6a3d;
+  --accent-ink: #160a05;
+  --accent-soft: rgba(255, 106, 61, 0.14);
+  --ring: rgba(255, 106, 61, 0.4);
+  --shadow-s: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-m: 0 14px 34px -14px rgba(0, 0, 0, 0.7);
+  --tile-l: 68%;
+  --tile-a: 0.16;
+}

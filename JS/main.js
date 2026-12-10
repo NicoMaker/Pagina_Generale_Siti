@@ -1,0 +1,46 @@
+// ==========================================================
+// Avvio dell'applicazione
+// ==========================================================
+import { initTheme } from "./theme.js";
+import { initHeader } from "./header.js";
+import { hidePreloader } from "./preloader.js";
+import { loadCatalog } from "./data.js";
+import { createCatalog } from "./catalog.js";
+import { initSearch } from "./search.js";
+import { initHero } from "./hero.js";
+
+initTheme();
+initHeader();
+
+document.getElementById("currentYear").textContent = new Date().getFullYear();
+
+// Il logo riporta all'inizio e azzera i filtri
+document.querySelectorAll("[data-home]").forEach((el) =>
+  el.addEventListener("click", (e) => {
+    e.preventDefault();
+    window.scrollTo({ top: 0 });
+    window.__catalog?.reset();
+    const input = document.getElementById("catalogSearch");
+    if (input) input.value = "";
+  }),
+);
+
+try {
+  const data = await loadCatalog();
+  const catalog = createCatalog(data);
+  window.__catalog = catalog;
+  initSearch(catalog);
+  initHero(data, catalog);
+} catch (error) {
+  console.error("Errore nel caricamento dei progetti:", error);
+  const view = document.getElementById("catalogView");
+  view.innerHTML = `
+    <div class="empty">
+      <i class="fas fa-triangle-exclamation"></i>
+      <h3>Impossibile caricare i progetti</h3>
+      <p>Se hai aperto il file direttamente dal computer, avvialo tramite un server locale
+      (es. l'estensione Live Server di VS Code) oppure dal sito pubblicato.</p>
+    </div>`;
+} finally {
+  hidePreloader();
+}
