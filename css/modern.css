@@ -284,3 +284,11 @@ html:has(#preloader:not(.is-hidden)) { overflow: hidden; }
 .cat-card__preview a small { display: block; padding: 0; font: 10.5px/1.5 var(--font-mono); }
 .proj-card__meta { flex-wrap: wrap; }
 .cat-card__preview { height: 180px; }
+
+/* footer: spazio sotto, così il bottone "torna su" non copre i diritti */
+.footer { padding: 28px 0 calc(88px + env(safe-area-inset-bottom)); }
+.footer__copy { max-width: 100%; line-height: 1.8; }
+@media (max-width: 900px) {
+  .footer__inner { flex-direction: column; text-align: center; }
+  .footer .brand__text small { display: block; }
+}
