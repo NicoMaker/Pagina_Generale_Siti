@@ -16,7 +16,9 @@ export function initHero({ categories, projects }, catalog) {
   });
 
   // Top 5 categorie per numero di progetti
-  const top = [...categories].sort((a, b) => b.projects.length - a.projects.length).slice(0, 5);
+  const top = [...categories]
+    .sort((a, b) => b.projects.length - a.projects.length)
+    .slice(0, 5);
   const max = top[0]?.projects.length || 1;
   const list = document.getElementById("topCategories");
   list.innerHTML = top
@@ -34,7 +36,9 @@ export function initHero({ categories, projects }, catalog) {
     )
     .join("");
   requestAnimationFrame(() =>
-    list.querySelectorAll("[data-w]").forEach((bar) => (bar.style.width = bar.dataset.w)),
+    list
+      .querySelectorAll("[data-w]")
+      .forEach((bar) => (bar.style.width = bar.dataset.w)),
   );
   list.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-top]");

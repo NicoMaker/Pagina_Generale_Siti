@@ -14,10 +14,7 @@ export function escapeHtml(value) {
 
 /** Minuscolo e senza accenti: "Utilità" -> "utilita". */
 export function normalize(value) {
-  return String(value)
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase();
+  return String(value).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 }
 
 /** Divide la ricerca in parole. */

@@ -22,7 +22,9 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
-  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 
 body.is-locked {
@@ -153,8 +155,11 @@ kbd {
   font-weight: 500;
   font-size: 15px;
   white-space: nowrap;
-  transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease),
-    border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition:
+    transform var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 .btn:active {
   transform: scale(0.97);
@@ -186,7 +191,9 @@ kbd {
   border-radius: 50%;
   border: 1px solid var(--line);
   background: var(--surface);
-  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  transition:
+    border-color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
 }
 .icon-btn:hover {
   border-color: var(--text);
@@ -230,7 +237,9 @@ kbd {
   opacity: 0;
   transform: translateY(12px);
   pointer-events: none;
-  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease),
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease),
     background-color var(--dur) var(--ease);
 }
 .to-top.is-visible {
@@ -259,7 +268,9 @@ kbd {
   opacity: 0;
   transform: translate(-50%, 16px);
   pointer-events: none;
-  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
 }
 .toast.is-visible {
   opacity: 1;

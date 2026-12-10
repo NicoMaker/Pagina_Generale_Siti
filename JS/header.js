@@ -32,9 +32,9 @@ export function initHeader() {
     menuToggle.setAttribute("aria-expanded", "false");
   };
   menuToggle.addEventListener("click", openMenu);
-  menu.querySelectorAll("[data-close-menu], .mobile-menu__link").forEach((el) =>
-    el.addEventListener("click", closeMenu),
-  );
+  menu
+    .querySelectorAll("[data-close-menu], .mobile-menu__link")
+    .forEach((el) => el.addEventListener("click", closeMenu));
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !menu.hidden) closeMenu();
   });

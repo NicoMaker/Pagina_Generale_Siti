@@ -18,7 +18,9 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-l);
   background: var(--surface);
-  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+  transition:
+    border-color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
 }
 .contact-card:hover {
   border-color: var(--text);
@@ -55,7 +57,9 @@
   right: 24px;
   color: var(--muted);
   transform: rotate(-45deg);
-  transition: transform var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition:
+    transform var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 .contact-card:hover .contact-card__arrow {
   color: var(--accent);
@@ -79,7 +83,9 @@
   font-size: 14px;
   font-weight: 500;
   color: var(--text-2);
-  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition:
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 .social:hover {
   border-color: var(--text);

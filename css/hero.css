@@ -11,11 +11,20 @@
   content: "";
   position: absolute;
   inset: 0;
-  background-image: linear-gradient(var(--line) 1px, transparent 1px),
+  background-image:
+    linear-gradient(var(--line) 1px, transparent 1px),
     linear-gradient(90deg, var(--line) 1px, transparent 1px);
   background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 70% 60% at 70% 30%, #000 10%, transparent 70%);
-  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 70% 30%, #000 10%, transparent 70%);
+  mask-image: radial-gradient(
+    ellipse 70% 60% at 70% 30%,
+    #000 10%,
+    transparent 70%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 70% 60% at 70% 30%,
+    #000 10%,
+    transparent 70%
+  );
   opacity: 0.6;
   pointer-events: none;
 }
@@ -59,7 +68,9 @@
   background: var(--surface);
   box-shadow: var(--shadow-s);
   cursor: text;
-  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
   animation: rise 0.6s 0.14s var(--ease) both;
 }
 .hero-search:focus-within {
@@ -199,7 +210,9 @@
   inset: 0 auto 0 0;
   border-radius: inherit;
   background: var(--text);
-  transition: width 0.9s var(--ease), background-color var(--dur) var(--ease);
+  transition:
+    width 0.9s var(--ease),
+    background-color var(--dur) var(--ease);
 }
 .top-list button:hover .bar span {
   background: var(--accent);

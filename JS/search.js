@@ -30,11 +30,13 @@ export function initSearch(catalog) {
     catalog.setQuery(input.value);
     focusCatalogSearch();
   });
-  heroInput.closest("label")?.addEventListener("submit", (e) => e.preventDefault());
+  heroInput
+    .closest("label")
+    ?.addEventListener("submit", (e) => e.preventDefault());
 
-  document.querySelectorAll("[data-focus-search]").forEach((btn) =>
-    btn.addEventListener("click", focusCatalogSearch),
-  );
+  document
+    .querySelectorAll("[data-focus-search]")
+    .forEach((btn) => btn.addEventListener("click", focusCatalogSearch));
 
   document.querySelectorAll("[data-reset]").forEach((btn) =>
     btn.addEventListener("click", () => {
@@ -45,8 +47,13 @@ export function initSearch(catalog) {
 
   // Scorciatoie: "/" o Ctrl/Cmd+K per cercare, Esc per svuotare
   document.addEventListener("keydown", (e) => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
-    if ((e.key === "/" && !typing) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(
+      document.activeElement?.tagName,
+    );
+    if (
+      (e.key === "/" && !typing) ||
+      ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")
+    ) {
       e.preventDefault();
       focusCatalogSearch();
     }

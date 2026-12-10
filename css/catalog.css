@@ -32,7 +32,9 @@
   border-radius: var(--radius-pill);
   background: var(--surface);
   cursor: text;
-  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
 }
 .tool-search:focus-within {
   border-color: var(--accent);
@@ -81,7 +83,9 @@
   font-weight: 500;
   white-space: nowrap;
   scroll-snap-align: start;
-  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease),
+  transition:
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease),
     color var(--dur) var(--ease);
 }
 .chip i {
@@ -129,7 +133,9 @@
   border-radius: var(--radius-s);
   font-size: 13.5px;
   color: var(--text-2);
-  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition:
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 .recent__item span {
   overflow: hidden;
@@ -172,7 +178,9 @@
   background: var(--surface);
   text-align: left;
   animation: rise 0.45s var(--ease) both;
-  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease),
+  transition:
+    border-color var(--dur) var(--ease),
+    transform var(--dur) var(--ease),
     box-shadow var(--dur) var(--ease);
 }
 .cat-card:hover {
@@ -220,7 +228,9 @@
   opacity: 0;
   transform: translateX(-6px);
   color: var(--accent);
-  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
 }
 .cat-card:hover .cat-card__go {
   opacity: 1;
@@ -298,7 +308,9 @@
   border-radius: var(--radius-m);
   background: var(--surface);
   animation: rise 0.4s var(--ease) both;
-  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  transition:
+    border-color var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
 }
 .proj-card:hover {
   border-color: var(--text);
@@ -366,7 +378,9 @@
   border-radius: 9px;
   background: transparent;
   color: var(--muted);
-  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 .mini-btn:hover {
   background: var(--surface-2);
@@ -377,7 +391,9 @@
 }
 .proj-card__arrow {
   color: var(--muted);
-  transition: transform var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition:
+    transform var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 .proj-card:hover .proj-card__arrow {
   color: var(--accent);

@@ -29,7 +29,7 @@ Site/                   tutti i siti (non modificati)
 - **Ricerca globale** su tutti i progetti (ignora accenti e maiuscole), con evidenziazione delle parole trovate. Tasto `/` o `Ctrl+K` per cercare, `Invio` apre il primo risultato, `Esc` svuota.
 - **Chip delle categorie** fissi in alto durante lo scroll, con conteggio dei progetti.
 - **Preferiti** (stella su ogni progetto) e **aperti di recente**, salvati nel browser.
-- **Copia link** di ogni progetto e badge *repo* / *esterno*.
+- **Copia link** di ogni progetto e badge _repo_ / _esterno_.
 - **Sorprendimi**: apre un progetto a caso.
 - **Filtri nell'indirizzo** (`?cat=Giochi&q=tris`): puoi condividere una categoria o una ricerca.
 - **Tema chiaro/scuro** con logo che cambia di conseguenza.

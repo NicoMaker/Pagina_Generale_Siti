@@ -79,7 +79,9 @@
   font-size: 14.5px;
   font-weight: 500;
   color: var(--text-2);
-  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  transition:
+    background-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
 .nav__link:hover {
   color: var(--text);

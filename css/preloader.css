@@ -10,7 +10,9 @@
   justify-items: center;
   gap: 26px;
   background: var(--bg);
-  transition: opacity 0.45s var(--ease), visibility 0.45s var(--ease);
+  transition:
+    opacity 0.45s var(--ease),
+    visibility 0.45s var(--ease);
 }
 .preloader.is-hidden {
   opacity: 0;

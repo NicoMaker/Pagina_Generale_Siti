@@ -33,7 +33,11 @@ export function createCatalog({ categories, projects, byId }) {
     if (state.cat !== ALL) params.set("cat", state.cat);
     if (state.query) params.set("q", state.query);
     const qs = params.toString();
-    history.replaceState(null, "", `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`);
+    history.replaceState(
+      null,
+      "",
+      `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`,
+    );
   }
 
   // ---------- Chip ----------
@@ -48,11 +52,14 @@ export function createCatalog({ categories, projects, byId }) {
     chipsEl.innerHTML =
       chip(ALL, "fa-grip", "Tutte", projects.length) +
       chip(FAV, "fa-star", "Preferiti", favCount, "chip--fav") +
-      categories.map((c) => chip(c.key, c.icon, c.name, c.projects.length)).join("");
+      categories
+        .map((c) => chip(c.key, c.icon, c.name, c.projects.length))
+        .join("");
 
     const active = chipsEl.querySelector('[aria-selected="true"]');
     if (active) {
-      const left = active.offsetLeft - chipsEl.clientWidth / 2 + active.clientWidth / 2;
+      const left =
+        active.offsetLeft - chipsEl.clientWidth / 2 + active.clientWidth / 2;
       chipsEl.scrollTo({ left, behavior: "smooth" });
     }
   }
@@ -152,15 +159,22 @@ export function createCatalog({ categories, projects, byId }) {
     let status = "";
 
     let scope = projects;
-    if (state.cat === FAV) scope = storage.favorites().map((id) => byId.get(id)).filter(Boolean);
+    if (state.cat === FAV)
+      scope = storage
+        .favorites()
+        .map((id) => byId.get(id))
+        .filter(Boolean);
     else if (state.cat !== ALL) scope = catByKey.get(state.cat).projects;
 
     if (tokens.length) {
-      const results = scope.filter((p) => tokens.every((t) => p.search.includes(t)));
+      const results = scope.filter((p) =>
+        tokens.every((t) => p.search.includes(t)),
+      );
       count = results.length;
       html = groupedProjects(results, tokens);
       status = `${count} ${count === 1 ? "risultato" : "risultati"} per “${state.query.trim()}”`;
-      emptyText.textContent = "Prova con un'altra parola o cerca in tutte le categorie.";
+      emptyText.textContent =
+        "Prova con un'altra parola o cerca in tutte le categorie.";
     } else if (state.cat === ALL) {
       count = categories.length;
       html = `<div class="cat-grid">${categories.map(categoryCard).join("")}</div>`;
@@ -169,7 +183,8 @@ export function createCatalog({ categories, projects, byId }) {
       count = scope.length;
       html = groupedProjects(scope, tokens);
       status = `${count} ${count === 1 ? "preferito" : "preferiti"}`;
-      emptyText.textContent = "Non hai ancora preferiti: tocca la stella su un progetto per salvarlo qui.";
+      emptyText.textContent =
+        "Non hai ancora preferiti: tocca la stella su un progetto per salvarlo qui.";
     } else {
       const c = catByKey.get(state.cat);
       count = c.projects.length;
@@ -207,7 +222,11 @@ export function createCatalog({ categories, projects, byId }) {
   section.addEventListener("click", async (e) => {
     const catBtn = e.target.closest("[data-cat]");
     if (catBtn) {
-      api.setCategory(catBtn.dataset.cat, { scroll: catBtn.classList.contains("cat-card") || catBtn.classList.contains("btn") });
+      api.setCategory(catBtn.dataset.cat, {
+        scroll:
+          catBtn.classList.contains("cat-card") ||
+          catBtn.classList.contains("btn"),
+      });
       return;
     }
 
@@ -215,7 +234,9 @@ export function createCatalog({ categories, projects, byId }) {
     if (favBtn) {
       const on = storage.toggleFavorite(favBtn.dataset.fav);
       const p = byId.get(favBtn.dataset.fav);
-      toast(on ? `★ “${p.name}” aggiunto ai preferiti` : `Rimosso dai preferiti`);
+      toast(
+        on ? `★ “${p.name}” aggiunto ai preferiti` : `Rimosso dai preferiti`,
+      );
       if (state.cat === FAV) render();
       else {
         favBtn.classList.toggle("is-fav", on);

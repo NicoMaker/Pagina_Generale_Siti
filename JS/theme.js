@@ -9,11 +9,14 @@ function apply(theme) {
   document.querySelectorAll("[data-theme-icon]").forEach((icon) => {
     icon.className = theme === "dark" ? "fas fa-sun" : "fas fa-moon";
   });
-  const label = theme === "dark" ? "Passa al tema chiaro" : "Passa al tema scuro";
-  document.querySelectorAll("#themeToggle, #themeToggleMobile").forEach((btn) => {
-    btn.setAttribute("aria-label", label);
-    btn.title = label;
-  });
+  const label =
+    theme === "dark" ? "Passa al tema chiaro" : "Passa al tema scuro";
+  document
+    .querySelectorAll("#themeToggle, #themeToggleMobile")
+    .forEach((btn) => {
+      btn.setAttribute("aria-label", label);
+      btn.title = label;
+    });
 }
 
 export function initTheme() {
@@ -30,16 +33,20 @@ export function initTheme() {
   };
 
   document.getElementById("themeToggle")?.addEventListener("click", toggle);
-  document.getElementById("themeToggleMobile")?.addEventListener("click", toggle);
+  document
+    .getElementById("themeToggleMobile")
+    ?.addEventListener("click", toggle);
 
   // Se l'utente non ha scelto, segui i cambi del sistema
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
-    let saved = null;
-    try {
-      saved = localStorage.getItem(KEY);
-    } catch {
-      /* ignorato */
-    }
-    if (!saved) apply(e.matches ? "dark" : "light");
-  });
+  window
+    .matchMedia("(prefers-color-scheme: dark)")
+    .addEventListener("change", (e) => {
+      let saved = null;
+      try {
+        saved = localStorage.getItem(KEY);
+      } catch {
+        /* ignorato */
+      }
+      if (!saved) apply(e.matches ? "dark" : "light");
+    });
 }
