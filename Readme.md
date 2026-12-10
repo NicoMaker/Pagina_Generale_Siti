@@ -1,3 +1,49 @@
+### Pagina Generale Siti — versione moderna
+
+## Struttura del progetto
+
+```
+index.html              pagina iniziale (contenitore di tutti i siti)
+data/categories.json    elenco di categorie e progetti (unico file da aggiornare)
+css/                    stili a componenti
+  tokens.css            colori, font e misure (tema chiaro e scuro)
+  base.css              reset, bottoni, utilità
+  preloader.css  header.css  hero.css  catalog.css  contact.css  footer.css
+js/                     moduli JavaScript, uno per funzionalità
+  main.js               avvio
+  data.js               caricamento e ordinamento di categories.json
+  catalog.js            chip, griglia categorie, progetti, preferiti, recenti
+  search.js             ricerca globale e scorciatoie da tastiera
+  hero.js               statistiche, categorie più grandi, "Sorprendimi"
+  header.js             header, menu mobile, link attivo, torna su
+  theme.js              tema chiaro/scuro (segue il sistema)
+  preloader.js          preloader breve
+  storage.js            preferiti e recenti salvati nel browser
+  utils.js              funzioni condivise
+Icons/                  logo chiaro/scuro e avatar
+Site/                   tutti i siti (non modificati)
+```
+
+## Funzionalità
+
+- **Ricerca globale** su tutti i progetti (ignora accenti e maiuscole), con evidenziazione delle parole trovate. Tasto `/` o `Ctrl+K` per cercare, `Invio` apre il primo risultato, `Esc` svuota.
+- **Chip delle categorie** fissi in alto durante lo scroll, con conteggio dei progetti.
+- **Preferiti** (stella su ogni progetto) e **aperti di recente**, salvati nel browser.
+- **Copia link** di ogni progetto e badge *repo* / *esterno*.
+- **Sorprendimi**: apre un progetto a caso.
+- **Filtri nell'indirizzo** (`?cat=Giochi&q=tris`): puoi condividere una categoria o una ricerca.
+- **Tema chiaro/scuro** con logo che cambia di conseguenza.
+- Responsive da 320px in su, accessibile da tastiera, rispetta "riduci animazioni".
+
+## Aggiungere un progetto
+
+Apri `data/categories.json` e aggiungi `{ "name": "...", "link": "..." }` nella categoria giusta.
+Per una nuova categoria indica anche l'icona Font Awesome (es. `"icon": "fa-gamepad"`).
+
+> Nota: la pagina carica il JSON con `fetch`, quindi in locale va aperta con un server (es. Live Server di VS Code), non con doppio clic.
+
+---
+
 ### Guida Utente - Pagina Generale Siti di Nico Maker
 
 ## Indice dei Contenuti

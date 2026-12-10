@@ -1,56 +1,45 @@
-// Add this code at the end of your main script file or in a separate script file
-document.addEventListener("DOMContentLoaded", function () {
-  // Force light theme
-  document.body.classList.remove("dark-theme");
+// ==========================================================
+// Tema chiaro / scuro (segue il sistema finché non scegli tu)
+// ==========================================================
+const KEY = "pgs-theme";
+const root = document.documentElement;
 
-  // Update theme toggle buttons
-  const themeToggle = document.querySelector(".theme-toggle");
-  const themeToggleMobile = document.querySelector(".theme-toggle-mobile");
+function apply(theme) {
+  root.dataset.theme = theme;
+  document.querySelectorAll("[data-theme-icon]").forEach((icon) => {
+    icon.className = theme === "dark" ? "fas fa-sun" : "fas fa-moon";
+  });
+  const label = theme === "dark" ? "Passa al tema chiaro" : "Passa al tema scuro";
+  document.querySelectorAll("#themeToggle, #themeToggleMobile").forEach((btn) => {
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+  });
+}
 
-  if (themeToggle) {
-    themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
-  }
+export function initTheme() {
+  apply(root.dataset.theme === "dark" ? "dark" : "light");
 
-  if (themeToggleMobile) {
-    themeToggleMobile.innerHTML =
-      '<i class="fas fa-moon"></i><span>Tema Scuro</span>';
-  }
-
-  // Set localStorage
-  localStorage.setItem("theme", "light");
-
-  // Override the toggleTheme function
-  window.toggleTheme = function () {
-    // If somehow in dark theme, switch back to light
-    if (document.body.classList.contains("dark-theme")) {
-      document.body.classList.remove("dark-theme");
-
-      if (themeToggle) {
-        themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
-      }
-
-      if (themeToggleMobile) {
-        themeToggleMobile.innerHTML =
-          '<i class="fas fa-moon"></i><span>Tema Scuro</span>';
-      }
-
-      localStorage.setItem("theme", "light");
+  const toggle = () => {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    apply(next);
+    try {
+      localStorage.setItem(KEY, next);
+    } catch {
+      /* ignorato */
     }
   };
 
-  // Replace existing event listeners
-  if (themeToggle) {
-    const newToggle = themeToggle.cloneNode(true);
-    themeToggle.parentNode.replaceChild(newToggle, themeToggle);
-    newToggle.addEventListener("click", window.toggleTheme);
-  }
+  document.getElementById("themeToggle")?.addEventListener("click", toggle);
+  document.getElementById("themeToggleMobile")?.addEventListener("click", toggle);
 
-  if (themeToggleMobile) {
-    const newMobileToggle = themeToggleMobile.cloneNode(true);
-    themeToggleMobile.parentNode.replaceChild(
-      newMobileToggle,
-      themeToggleMobile,
-    );
-    newMobileToggle.addEventListener("click", window.toggleTheme);
-  }
-});
+  // Se l'utente non ha scelto, segui i cambi del sistema
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(KEY);
+    } catch {
+      /* ignorato */
+    }
+    if (!saved) apply(e.matches ? "dark" : "light");
+  });
+}
