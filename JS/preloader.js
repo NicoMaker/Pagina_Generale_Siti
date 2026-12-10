@@ -3,7 +3,7 @@
 // ==========================================================
 const DURATION = window.matchMedia("(prefers-reduced-motion: reduce)").matches
   ? 200
-  : 1800;
+  : 2600;
 const started = performance.now();
 const bar = document.getElementById("introBar");
 const num = document.getElementById("introNum");

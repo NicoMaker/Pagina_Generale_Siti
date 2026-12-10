@@ -88,7 +88,7 @@
     <div class="preloader" id="preloader" aria-hidden="true">
       <div class="intro__orbit">
         <img src="Icons/Avatar.jpg" alt="" class="intro__avatar" />
-        <span class="intro__logo brand__mark">
+        <span class="intro__logo">
           <img src="Icons/Logo Scuro.jpg" alt="" class="logo-img logo-img--dark" />
           <img src="Icons/Logo_chiaro.jpg" alt="" class="logo-img logo-img--light" />
         </span>
@@ -101,7 +101,7 @@
     <!-- Header -->
     <header class="header" id="header">
       <div class="container header__inner">
-        <a href="#home" class="brand" data-home aria-label="Torna all'inizio">
+        <a href="#home" class="brand" data-home aria-label="Torna alla pagina iniziale">
           <span class="brand__mark">
             <img
               src="Icons/Logo Scuro.jpg"
@@ -141,6 +141,9 @@
             <span>Cerca</span>
             <kbd>/</kbd>
           </button>
+          <button class="icon-btn theme-desktop" type="button" id="themeToggle" aria-label="Cambia tema">
+            <i class="fas fa-moon" data-theme-icon></i>
+          </button>
           <button
             class="icon-btn menu-btn"
             type="button"
@@ -165,7 +168,7 @@
         aria-label="Menu"
       >
         <div class="mobile-menu__top">
-          <span class="brand__mark">
+          <a href="./" class="brand__mark" data-home aria-label="Torna alla pagina iniziale">
             <img
               src="Icons/Logo Scuro.jpg"
               alt=""
@@ -176,7 +179,7 @@
               alt=""
               class="logo-img logo-img--light"
             />
-          </span>
+          </a>
           <button
             class="icon-btn"
             type="button"

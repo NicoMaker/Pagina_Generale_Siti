@@ -23,14 +23,12 @@ document.addEventListener("pointermove", (e) => {
 
 document.getElementById("currentYear").textContent = new Date().getFullYear();
 
-// Il logo riporta all'inizio e azzera i filtri
+// Il logo riporta al link iniziale: pagina pulita, senza filtri, dall'alto
+history.scrollRestoration = "manual";
 document.querySelectorAll("[data-home]").forEach((el) =>
   el.addEventListener("click", (e) => {
     e.preventDefault();
-    window.scrollTo({ top: 0 });
-    window.__catalog?.reset();
-    const input = document.getElementById("catalogSearch");
-    if (input) input.value = "";
+    location.assign(location.pathname);
   }),
 );
 
