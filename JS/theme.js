@@ -27,7 +27,8 @@ export function initTheme() {
   const toggle = () => {
     const next = root.dataset.theme === "dark" ? "light" : "dark";
     // dissolvenza tra i due temi, dove il browser la supporta
-    if (document.startViewTransition) document.startViewTransition(() => apply(next));
+    if (document.startViewTransition)
+      document.startViewTransition(() => apply(next));
     else apply(next);
     try {
       localStorage.setItem(KEY, next);

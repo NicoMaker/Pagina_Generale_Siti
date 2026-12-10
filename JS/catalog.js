@@ -83,22 +83,41 @@ export function createCatalog({ categories, projects, byId }) {
       ? document.activeElement.dataset
       : null;
     chipsEl.innerHTML =
-      chip("data-all", "fas fa-grip", "Tutte", base.length, state.cats.size === 0) +
-      chip("data-favtoggle", "fas fa-star", "Preferiti",
-        favoritesIn(bySource(projects)).length, state.fav, "chip--fav") +
+      chip(
+        "data-all",
+        "fas fa-grip",
+        "Tutte",
+        base.length,
+        state.cats.size === 0,
+      ) +
+      chip(
+        "data-favtoggle",
+        "fas fa-star",
+        "Preferiti",
+        favoritesIn(bySource(projects)).length,
+        state.fav,
+        "chip--fav",
+      ) +
       categories
         // nei preferiti (o con un filtro) restano solo le categorie che hanno qualcosa
         .filter((c) => counts.has(c.key) || state.cats.has(c.key))
         .map((c) =>
-          chip(`data-cat="${escapeHtml(c.key)}"`, `fas ${c.icon}`, c.name,
-            counts.get(c.key) || 0, state.cats.has(c.key)),
+          chip(
+            `data-cat="${escapeHtml(c.key)}"`,
+            `fas ${c.icon}`,
+            c.name,
+            counts.get(c.key) || 0,
+            state.cats.has(c.key),
+          ),
         )
         .join("");
     filterChips();
     if (focused) {
       const sel = focused.cat
         ? `[data-cat="${CSS.escape(focused.cat)}"]`
-        : "favtoggle" in focused ? "[data-favtoggle]" : "[data-all]";
+        : "favtoggle" in focused
+          ? "[data-favtoggle]"
+          : "[data-all]";
       chipsEl.querySelector(sel)?.focus({ preventScroll: true });
     }
 
@@ -149,7 +168,9 @@ export function createCatalog({ categories, projects, byId }) {
     const items = bySource(c.projects);
     const list = items
       .map(
-        (p) => `<li><a href="${escapeHtml(p.link)}" target="_blank" rel="noopener"
+        (
+          p,
+        ) => `<li><a href="${escapeHtml(p.link)}" target="_blank" rel="noopener"
           data-open="${escapeHtml(p.id)}">${escapeHtml(p.name)}
             <small class="${p.external ? "is-ext" : "is-site"}">${escapeHtml(p.folder || "esterno")}</small></a>
           ${favButton(p)}</li>`,
@@ -343,7 +364,9 @@ export function createCatalog({ categories, projects, byId }) {
     if (e.target.closest("#expandCats")) {
       const open = toolbar.classList.toggle("is-expanded");
       expandBtn.setAttribute("aria-expanded", open);
-      expandBtn.querySelector("span").textContent = open ? "Mostra meno" : "Tutte le categorie";
+      expandBtn.querySelector("span").textContent = open
+        ? "Mostra meno"
+        : "Tutte le categorie";
       return;
     }
     if (e.target.closest("[data-favtoggle]")) {
@@ -415,7 +438,8 @@ export function createCatalog({ categories, projects, byId }) {
     const here = list[i];
     let next;
     if (e.key === "ArrowRight") next = list[(i + 1) % list.length];
-    else if (e.key === "ArrowLeft") next = list[(i - 1 + list.length) % list.length];
+    else if (e.key === "ArrowLeft")
+      next = list[(i - 1 + list.length) % list.length];
     else if (e.key === "Home") next = list[0];
     else if (e.key === "End") next = list.at(-1);
     else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -425,11 +449,16 @@ export function createCatalog({ categories, projects, byId }) {
         down ? c.offsetTop > here.offsetTop : c.offsetTop < here.offsetTop,
       );
       if (rows.length) {
-        const top = (down ? Math.min : Math.max)(...rows.map((c) => c.offsetTop));
+        const top = (down ? Math.min : Math.max)(
+          ...rows.map((c) => c.offsetTop),
+        );
         const mid = (c) => c.offsetLeft + c.offsetWidth / 2;
         next = rows
           .filter((c) => c.offsetTop === top)
-          .sort((a, b) => Math.abs(mid(a) - mid(here)) - Math.abs(mid(b) - mid(here)))[0];
+          .sort(
+            (a, b) =>
+              Math.abs(mid(a) - mid(here)) - Math.abs(mid(b) - mid(here)),
+          )[0];
       }
     } else return;
     e.preventDefault();

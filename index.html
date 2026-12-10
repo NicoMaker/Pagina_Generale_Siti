@@ -89,19 +89,37 @@
       <div class="intro__orbit">
         <img src="Icons/Avatar.jpg" alt="" class="intro__avatar" />
         <span class="intro__logo">
-          <img src="Icons/Logo Scuro.jpg" alt="" class="logo-img logo-img--dark" />
-          <img src="Icons/Logo_chiaro.jpg" alt="" class="logo-img logo-img--light" />
+          <img
+            src="Icons/Logo Scuro.jpg"
+            alt=""
+            class="logo-img logo-img--dark"
+          />
+          <img
+            src="Icons/Logo_chiaro.jpg"
+            alt=""
+            class="logo-img logo-img--light"
+          />
         </span>
       </div>
-      <p class="intro__title"><span>Pagina</span> <span>Generale</span> <span>Siti</span></p>
+      <p class="intro__title">
+        <span>Pagina</span> <span>Generale</span> <span>Siti</span>
+      </p>
       <p class="intro__by">by Nico Maker</p>
-      <div class="intro__progress"><span class="intro__bar"><i id="introBar"></i></span><b id="introNum">0%</b></div>
+      <div class="intro__progress">
+        <span class="intro__bar"><i id="introBar"></i></span
+        ><b id="introNum">0%</b>
+      </div>
     </div>
 
     <!-- Header -->
     <header class="header" id="header">
       <div class="container header__inner">
-        <a href="#home" class="brand" data-home aria-label="Torna alla pagina iniziale">
+        <a
+          href="#home"
+          class="brand"
+          data-home
+          aria-label="Torna alla pagina iniziale"
+        >
           <span class="brand__mark">
             <img
               src="Icons/Logo Scuro.jpg"
@@ -141,7 +159,12 @@
             <span>Cerca</span>
             <kbd>/</kbd>
           </button>
-          <button class="icon-btn theme-desktop" type="button" id="themeToggle" aria-label="Cambia tema">
+          <button
+            class="icon-btn theme-desktop"
+            type="button"
+            id="themeToggle"
+            aria-label="Cambia tema"
+          >
             <i class="fas fa-moon" data-theme-icon></i>
           </button>
           <button
@@ -168,7 +191,12 @@
         aria-label="Menu"
       >
         <div class="mobile-menu__top">
-          <a href="./" class="brand__mark" data-home aria-label="Torna alla pagina iniziale">
+          <a
+            href="./"
+            class="brand__mark"
+            data-home
+            aria-label="Torna alla pagina iniziale"
+          >
             <img
               src="Icons/Logo Scuro.jpg"
               alt=""
@@ -219,7 +247,11 @@
         <div class="container hero__grid">
           <div class="hero__text">
             <div class="hero__id">
-              <img src="Icons/Avatar.jpg" alt="Avatar di Nico Maker" class="hero__avatar" />
+              <img
+                src="Icons/Avatar.jpg"
+                alt="Avatar di Nico Maker"
+                class="hero__avatar"
+              />
               <div>
                 <strong>Pagina Generale Siti</strong>
                 <small>by Nico Maker</small>
@@ -305,24 +337,60 @@
                 <small id="selectedInfo">tutte</small>
               </p>
               <span class="toolbar__tools">
-                <button type="button" class="toolbar__clear" id="clearCats" data-clear hidden>
+                <button
+                  type="button"
+                  class="toolbar__clear"
+                  id="clearCats"
+                  data-clear
+                  hidden
+                >
                   <i class="fas fa-xmark"></i> Azzera
                 </button>
               </span>
             </div>
             <label class="tool-search cat-find" for="catFilter">
               <i class="fas fa-filter"></i>
-              <input type="search" id="catFilter" placeholder="Trova una categoria… es. giochi" autocomplete="off" spellcheck="false" />
+              <input
+                type="search"
+                id="catFilter"
+                placeholder="Trova una categoria… es. giochi"
+                autocomplete="off"
+                spellcheck="false"
+              />
             </label>
-            <div class="chips" id="chips" role="group" aria-label="Categorie principali (puoi sceglierne più di una)"></div>
-            <p class="cat-none" id="catNone" hidden>Nessuna categoria con questo nome.</p>
-            <button type="button" class="toolbar__clear cat-more" id="expandCats" aria-expanded="false">
-              <i class="fas fa-chevron-down"></i> <span>Tutte le categorie</span>
+            <div
+              class="chips"
+              id="chips"
+              role="group"
+              aria-label="Categorie principali (puoi sceglierne più di una)"
+            ></div>
+            <p class="cat-none" id="catNone" hidden>
+              Nessuna categoria con questo nome.
+            </p>
+            <button
+              type="button"
+              class="toolbar__clear cat-more"
+              id="expandCats"
+              aria-expanded="false"
+            >
+              <i class="fas fa-chevron-down"></i>
+              <span>Tutte le categorie</span>
             </button>
-            <div class="source" id="sourceFilter" role="group" aria-label="Dove si trova il sito">
-              <button type="button" data-src="all"><i class="fas fa-border-all"></i> Tutti i link <small></small></button>
-              <button type="button" data-src="site"><i class="fas fa-folder"></i> Cartella Site <small></small></button>
-              <button type="button" data-src="ext"><i class="fas fa-globe"></i> Esterni <small></small></button>
+            <div
+              class="source"
+              id="sourceFilter"
+              role="group"
+              aria-label="Dove si trova il sito"
+            >
+              <button type="button" data-src="all">
+                <i class="fas fa-border-all"></i> Tutti i link <small></small>
+              </button>
+              <button type="button" data-src="site">
+                <i class="fas fa-folder"></i> Cartella Site <small></small>
+              </button>
+              <button type="button" data-src="ext">
+                <i class="fas fa-globe"></i> Esterni <small></small>
+              </button>
             </div>
             <label class="tool-search" for="catalogSearch">
               <i class="fas fa-magnifying-glass"></i>
