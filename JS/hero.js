@@ -1,7 +1,7 @@
 // ==========================================================
 // Hero: statistiche, categorie più grandi, "Sorprendimi"
 // ==========================================================
-import { animateNumber, escapeHtml, toast } from "./utils.js";
+import { animateNumber, escapeHtml } from "./utils.js";
 
 export function initHero({ categories, projects }, catalog) {
   const internal = projects.filter((p) => !p.external).length;
@@ -43,13 +43,5 @@ export function initHero({ categories, projects }, catalog) {
   list.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-top]");
     if (btn) catalog.setCategory(btn.dataset.top, { scroll: true });
-  });
-
-  // Apre un progetto a caso
-  document.getElementById("randomProject").addEventListener("click", () => {
-    const p = projects[Math.floor(Math.random() * projects.length)];
-    catalog.openProject(p.id);
-    window.open(p.link, "_blank", "noopener");
-    toast(`🎲 Ti porto su “${p.name}”`);
   });
 }

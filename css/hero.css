@@ -240,3 +240,30 @@
     flex: 1;
   }
 }
+
+/* Avatar + scritta sopra il titolo */
+.hero__id {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.hero__avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--accent);
+}
+.hero__id div {
+  display: grid;
+  gap: 2px;
+}
+.hero__id strong {
+  font-size: 17px;
+  font-weight: 700;
+}
+.hero__id small {
+  color: var(--muted);
+  font-size: 13px;
+}
