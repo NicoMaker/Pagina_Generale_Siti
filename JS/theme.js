@@ -1,5 +1,5 @@
 // ==========================================================
-// Tema chiaro / scuro (chiaro di default, come il Portfolio)
+// Tema chiaro / scuro (segue il sistema finché non scegli tu)
 // ==========================================================
 const KEY = "pgs-theme";
 const root = document.documentElement;
@@ -11,6 +11,8 @@ function apply(theme) {
   });
   const label =
     theme === "dark" ? "Passa al tema chiaro" : "Passa al tema scuro";
+  const state = document.querySelector(".theme-switch small");
+  if (state) state.textContent = theme === "dark" ? "Scuro" : "Chiaro";
   document
     .querySelectorAll("#themeToggle, #themeToggleMobile")
     .forEach((btn) => {
@@ -24,7 +26,9 @@ export function initTheme() {
 
   const toggle = () => {
     const next = root.dataset.theme === "dark" ? "light" : "dark";
-    apply(next);
+    // dissolvenza tra i due temi, dove il browser la supporta
+    if (document.startViewTransition) document.startViewTransition(() => apply(next));
+    else apply(next);
     try {
       localStorage.setItem(KEY, next);
     } catch {
@@ -36,4 +40,17 @@ export function initTheme() {
   document
     .getElementById("themeToggleMobile")
     ?.addEventListener("click", toggle);
+
+  // Se l'utente non ha scelto, segui i cambi del sistema
+  window
+    .matchMedia("(prefers-color-scheme: dark)")
+    .addEventListener("change", (e) => {
+      let saved = null;
+      try {
+        saved = localStorage.getItem(KEY);
+      } catch {
+        /* ignorato */
+      }
+      if (!saved) apply(e.matches ? "dark" : "light");
+    });
 }

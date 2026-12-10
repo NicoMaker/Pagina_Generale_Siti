@@ -12,6 +12,15 @@ import { initHero } from "./hero.js";
 initTheme();
 initHeader();
 
+// Alone che segue il mouse sulle card
+document.addEventListener("pointermove", (e) => {
+  const card = e.target.closest?.(".cat-card, .proj-card, .contact-card");
+  if (!card) return;
+  const box = card.getBoundingClientRect();
+  card.style.setProperty("--mx", `${e.clientX - box.left}px`);
+  card.style.setProperty("--my", `${e.clientY - box.top}px`);
+});
+
 document.getElementById("currentYear").textContent = new Date().getFullYear();
 
 // Il logo riporta all'inizio e azzera i filtri

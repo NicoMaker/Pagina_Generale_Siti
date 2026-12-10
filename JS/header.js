@@ -38,10 +38,6 @@ export function initHeader() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !menu.hidden) closeMenu();
   });
-  window.matchMedia("(min-width: 901px)").addEventListener("change", (e) => {
-    if (e.matches) closeMenu();
-  });
-
   // Link attivo in base alla sezione visibile
   const links = document.querySelectorAll("[data-section]");
   const setActive = (id) => {

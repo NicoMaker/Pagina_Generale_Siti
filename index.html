@@ -17,12 +17,12 @@
     />
     <meta
       name="theme-color"
-      content="#f5f4f0"
+      content="#f4f7fb"
       media="(prefers-color-scheme: light)"
     />
     <meta
       name="theme-color"
-      content="#0f0f0d"
+      content="#081120"
       media="(prefers-color-scheme: dark)"
     />
     <link rel="canonical" href="https://paginageneralesiti.netlify.app/" />
@@ -61,7 +61,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
     />
     <link
       rel="stylesheet"
@@ -78,6 +78,7 @@
     <link rel="stylesheet" href="css/contact.css" />
     <link rel="stylesheet" href="css/footer.css" />
     <link rel="stylesheet" href="css/extra.css" />
+    <link rel="stylesheet" href="css/modern.css" />
   </head>
 
   <body>
@@ -85,15 +86,16 @@
 
     <!-- Preloader -->
     <div class="preloader" id="preloader" aria-hidden="true">
-      <div class="preloader__ids">
-        <img src="Icons/Logo Scuro.jpg" alt="" class="preloader__logo" />
-        <img src="Icons/Avatar.jpg" alt="" class="preloader__avatar" />
+      <div class="intro__orbit">
+        <img src="Icons/Avatar.jpg" alt="" class="intro__avatar" />
+        <span class="intro__logo brand__mark">
+          <img src="Icons/Logo Scuro.jpg" alt="" class="logo-img logo-img--dark" />
+          <img src="Icons/Logo_chiaro.jpg" alt="" class="logo-img logo-img--light" />
+        </span>
       </div>
-      <div class="preloader__text">
-        <strong>Pagina Generale Siti</strong>
-        <small>by Nico Maker</small>
-      </div>
-      <div class="preloader__bar"><span></span></div>
+      <p class="intro__title"><span>Pagina</span> <span>Generale</span> <span>Siti</span></p>
+      <p class="intro__by">by Nico Maker</p>
+      <div class="intro__progress"><span class="intro__bar"><i id="introBar"></i></span><b id="introNum">0%</b></div>
     </div>
 
     <!-- Header -->
@@ -138,14 +140,6 @@
             <i class="fas fa-magnifying-glass"></i>
             <span>Cerca</span>
             <kbd>/</kbd>
-          </button>
-          <button
-            class="icon-btn"
-            type="button"
-            id="themeToggle"
-            aria-label="Cambia tema"
-          >
-            <i class="fas fa-moon" data-theme-icon></i>
           </button>
           <button
             class="icon-btn menu-btn"
@@ -203,13 +197,15 @@
             ><span>03</span>Contatti</a
           >
         </nav>
-        <button
-          class="btn btn--ghost btn--block"
-          type="button"
-          id="themeToggleMobile"
-        >
-          <i class="fas fa-circle-half-stroke"></i>
-          <span>Cambia tema</span>
+        <button class="theme-switch" type="button" id="themeToggleMobile">
+          <span class="theme-switch__text">
+            <strong>Tema</strong>
+            <small></small>
+          </span>
+          <span class="theme-switch__track" aria-hidden="true">
+            <i class="fas fa-sun"></i><i class="fas fa-moon"></i>
+            <span class="theme-switch__knob"></span>
+          </span>
         </button>
       </div>
     </div>
