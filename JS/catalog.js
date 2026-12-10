@@ -1,7 +1,7 @@
 // ==========================================================
 // Catalogo: chip, griglia categorie, elenco progetti, preferiti
 // ==========================================================
-import { escapeHtml, highlight, tokenize, toast } from "./utils.js";
+import { escapeHtml, highlight, normalize, tokenize, toast } from "./utils.js";
 import { storage } from "./storage.js";
 
 const FAV = "fav";
@@ -21,8 +21,8 @@ export function createCatalog({ categories, projects, byId }) {
   const sourceEl = document.getElementById("sourceFilter");
   const searchInput = document.getElementById("catalogSearch");
   const expandBtn = document.getElementById("expandCats");
-  const prevBtn = toolbar.querySelector('[data-scroll="-1"]');
-  const nextBtn = toolbar.querySelector('[data-scroll="1"]');
+  const catFilter = document.getElementById("catFilter");
+  const catNone = document.getElementById("catNone");
 
   // cats = categorie selezionate (vuoto = tutte), fav = solo preferiti
   const state = { cats: new Set(), fav: false, src: "all", query: "" };
@@ -79,7 +79,9 @@ export function createCatalog({ categories, projects, byId }) {
         <i class="${icon}"></i>${escapeHtml(label)}<small>${count}</small>
       </button>`;
 
-    const keep = chipsEl.scrollLeft;
+    const focused = chipsEl.contains(document.activeElement)
+      ? document.activeElement.dataset
+      : null;
     chipsEl.innerHTML =
       chip("data-all", "fas fa-grip", "Tutte", base.length, state.cats.size === 0) +
       chip("data-favtoggle", "fas fa-star", "Preferiti",
@@ -92,7 +94,13 @@ export function createCatalog({ categories, projects, byId }) {
             counts.get(c.key) || 0, state.cats.has(c.key)),
         )
         .join("");
-    chipsEl.scrollLeft = keep;
+    filterChips();
+    if (focused) {
+      const sel = focused.cat
+        ? `[data-cat="${CSS.escape(focused.cat)}"]`
+        : "favtoggle" in focused ? "[data-favtoggle]" : "[data-all]";
+      chipsEl.querySelector(sel)?.focus({ preventScroll: true });
+    }
 
     const all = state.fav ? favoritesIn(projects) : projects;
     const ext = all.filter((p) => p.external).length;
@@ -114,17 +122,37 @@ export function createCatalog({ categories, projects, byId }) {
         ? `${counts.size} categorie`
         : "tutte le categorie";
     searchInput.placeholder = `Cerca ${state.fav ? "nei preferiti di" : "in"} ${scope}…`;
-    updateArrows();
+  }
+
+  function filterChips() {
+    const q = normalize(catFilter.value.trim());
+    let found = 0;
+    chipsEl.querySelectorAll(".chip[data-cat]").forEach((chip) => {
+      const name = normalize(catByKey.get(chip.dataset.cat).name);
+      chip.hidden = q !== "" && !name.includes(q);
+      if (!chip.hidden) found++;
+    });
+    toolbar.classList.toggle("is-finding", q !== "");
+    catNone.hidden = q === "" || found > 0;
   }
 
   // ---------- Card ----------
+  function favButton(p) {
+    const fav = storage.isFavorite(p.id);
+    const label = `${fav ? "Rimuovi dai preferiti" : "Aggiungi ai preferiti"}: ${escapeHtml(p.name)}`;
+    return `<button type="button" class="mini-btn ${fav ? "is-fav" : ""}" data-fav="${escapeHtml(p.id)}"
+      aria-pressed="${fav}" aria-label="${label}" title="${fav ? "Rimuovi dai preferiti" : "Aggiungi ai preferiti"}">
+      <i class="${fav ? "fas" : "far"} fa-star"></i></button>`;
+  }
+
   function categoryCard(c, i) {
     const items = bySource(c.projects);
     const list = items
       .map(
         (p) => `<li><a href="${escapeHtml(p.link)}" target="_blank" rel="noopener"
-          data-open="${escapeHtml(p.id)}">${escapeHtml(p.name)}</a>
-          <small class="${p.external ? "is-ext" : "is-site"}">${p.external ? "esterno" : "Site"}</small></li>`,
+          data-open="${escapeHtml(p.id)}">${escapeHtml(p.name)}
+            <small class="${p.external ? "is-ext" : "is-site"}">${escapeHtml(p.folder || "esterno")}</small></a>
+          ${favButton(p)}</li>`,
       )
       .join("");
     return `
@@ -145,7 +173,7 @@ export function createCatalog({ categories, projects, byId }) {
     const fav = storage.isFavorite(p.id);
     const where = p.external
       ? `<span class="badge badge--ext" title="${escapeHtml(p.link)}"><i class="fas fa-globe"></i> esterno</span>`
-      : `<span class="badge badge--site" title="${escapeHtml(p.link)}"><i class="fas fa-folder"></i> cartella Site</span>`;
+      : `<span class="badge badge--site" title="${escapeHtml(p.link)}"><i class="fas fa-folder"></i> ${escapeHtml(p.folder)}</span>`;
     const cat = showCategory ? `<span>${escapeHtml(p.catName)}</span>` : "";
     return `
       <article class="proj-card" style="--h:${p.hue}; animation-delay:${Math.min(i * 20, 400)}ms">
@@ -312,19 +340,10 @@ export function createCatalog({ categories, projects, byId }) {
       render();
       return;
     }
-    const arrow = e.target.closest("[data-scroll]");
-    if (arrow) {
-      chipsEl.scrollBy({
-        left: Number(arrow.dataset.scroll) * chipsEl.clientWidth * 0.8,
-        behavior: "smooth",
-      });
-      return;
-    }
     if (e.target.closest("#expandCats")) {
       const open = toolbar.classList.toggle("is-expanded");
       expandBtn.setAttribute("aria-expanded", open);
-      expandBtn.querySelector("span").textContent = open ? "Riduci" : "Vedi tutte";
-      updateArrows();
+      expandBtn.querySelector("span").textContent = open ? "Mostra meno" : "Tutte le categorie";
       return;
     }
     if (e.target.closest("[data-favtoggle]")) {
@@ -371,54 +390,57 @@ export function createCatalog({ categories, projects, byId }) {
     if (link) openProject(link.dataset.open);
   });
 
-  // Frecce: attive solo se c'è ancora qualcosa da scorrere
-  function updateArrows() {
-    const max = chipsEl.scrollWidth - chipsEl.clientWidth - 1;
-    prevBtn.disabled = chipsEl.scrollLeft <= 0;
-    nextBtn.disabled = chipsEl.scrollLeft >= max;
-  }
-  chipsEl.addEventListener("scroll", updateArrows, { passive: true });
-  window.addEventListener("resize", updateArrows);
-
-  // Trascina con il mouse per spostarti tra le categorie
-  let drag = null;
-  let dragged = false;
-  chipsEl.addEventListener("pointerdown", (e) => {
-    dragged = false;
-    if (e.pointerType === "mouse" && e.button === 0)
-      drag = { x: e.clientX, left: chipsEl.scrollLeft };
+  // ---------- Trova categoria: filtra i chip, Invio sceglie la prima ----------
+  catFilter.addEventListener("input", filterChips);
+  catFilter.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      catFilter.value = "";
+      filterChips();
+    }
+    if (e.key !== "Enter") return;
+    const first = chipsEl.querySelector(".chip[data-cat]:not([hidden])");
+    if (!first || !catFilter.value.trim()) return;
+    catFilter.value = "";
+    api.toggleCategory(first.dataset.cat);
   });
-  window.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    const dx = e.clientX - drag.x;
-    if (Math.abs(dx) > 5) dragged = true;
-    if (dragged) chipsEl.scrollLeft = drag.left - dx;
-  });
-  window.addEventListener("pointerup", () => (drag = null));
-  // dopo un trascinamento il rilascio non deve selezionare la categoria
-  chipsEl.addEventListener(
-    "click",
-    (e) => {
-      if (dragged) e.stopPropagation();
-      dragged = false;
-    },
-    true,
-  );
 
-  // Rotella del mouse = scorrimento orizzontale sui chip
-  chipsEl.addEventListener(
-    "wheel",
-    (e) => {
-      if (
-        !toolbar.classList.contains("is-expanded") &&
-        Math.abs(e.deltaY) > Math.abs(e.deltaX)
-      ) {
-        chipsEl.scrollLeft += e.deltaY;
-        e.preventDefault();
+  // ---------- Frecce ----------
+  // Tastiera: ← → ↑ ↓ spostano tra le categorie, Invio o Spazio selezionano
+  const shown = () =>
+    [...chipsEl.querySelectorAll(".chip")].filter((c) => c.offsetParent);
+  chipsEl.addEventListener("keydown", (e) => {
+    const list = shown();
+    const i = list.indexOf(document.activeElement);
+    if (i < 0) return;
+    const here = list[i];
+    let next;
+    if (e.key === "ArrowRight") next = list[(i + 1) % list.length];
+    else if (e.key === "ArrowLeft") next = list[(i - 1 + list.length) % list.length];
+    else if (e.key === "Home") next = list[0];
+    else if (e.key === "End") next = list.at(-1);
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      // la categoria più vicina nella riga sotto o sopra
+      const down = e.key === "ArrowDown";
+      const rows = list.filter((c) =>
+        down ? c.offsetTop > here.offsetTop : c.offsetTop < here.offsetTop,
+      );
+      if (rows.length) {
+        const top = (down ? Math.min : Math.max)(...rows.map((c) => c.offsetTop));
+        const mid = (c) => c.offsetLeft + c.offsetWidth / 2;
+        next = rows
+          .filter((c) => c.offsetTop === top)
+          .sort((a, b) => Math.abs(mid(a) - mid(here)) - Math.abs(mid(b) - mid(here)))[0];
       }
-    },
-    { passive: false },
-  );
+    } else return;
+    e.preventDefault();
+    next?.focus();
+  });
+  // dalla casella "Trova una categoria" la freccia giù entra nell'elenco
+  catFilter.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowDown") return;
+    e.preventDefault();
+    (shown().find((c) => c.dataset.cat) || shown()[0])?.focus();
+  });
 
   // ---------- API ----------
   const api = {

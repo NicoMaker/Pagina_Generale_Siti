@@ -308,21 +308,17 @@
                 <button type="button" class="toolbar__clear" id="clearCats" data-clear hidden>
                   <i class="fas fa-xmark"></i> Azzera
                 </button>
-                <button type="button" class="toolbar__clear" id="expandCats" aria-expanded="false">
-                  <i class="fas fa-table-cells"></i> <span>Vedi tutte</span>
-                </button>
               </span>
             </div>
-            <div class="chips-row">
-              <button type="button" class="chips-arrow" data-scroll="-1" aria-label="Scorri le categorie a sinistra">
-                <i class="fas fa-chevron-left"></i>
-              </button>
-              <div class="chips" id="chips" role="group"
-                aria-label="Categorie principali (puoi sceglierne più di una)"></div>
-              <button type="button" class="chips-arrow" data-scroll="1" aria-label="Scorri le categorie a destra">
-                <i class="fas fa-chevron-right"></i>
-              </button>
-            </div>
+            <label class="tool-search cat-find" for="catFilter">
+              <i class="fas fa-filter"></i>
+              <input type="search" id="catFilter" placeholder="Trova una categoria… es. giochi" autocomplete="off" spellcheck="false" />
+            </label>
+            <div class="chips" id="chips" role="group" aria-label="Categorie principali (puoi sceglierne più di una)"></div>
+            <p class="cat-none" id="catNone" hidden>Nessuna categoria con questo nome.</p>
+            <button type="button" class="toolbar__clear cat-more" id="expandCats" aria-expanded="false">
+              <i class="fas fa-chevron-down"></i> <span>Tutte le categorie</span>
+            </button>
             <div class="source" id="sourceFilter" role="group" aria-label="Dove si trova il sito">
               <button type="button" data-src="all"><i class="fas fa-border-all"></i> Tutti i link <small></small></button>
               <button type="button" data-src="site"><i class="fas fa-folder"></i> Cartella Site <small></small></button>

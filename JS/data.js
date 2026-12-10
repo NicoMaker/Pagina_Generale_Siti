@@ -31,6 +31,8 @@ export async function loadCatalog() {
           name: p.name,
           link: p.link,
           external: /^https?:\/\//i.test(p.link),
+          // cartella reale dentro Site, es. "Site/Giochi" (vuota se esterno)
+          folder: p.link.startsWith("Site/") ? p.link.split("/").slice(0, 2).join("/") : "",
           catKey: key,
           catName: name,
           icon,

@@ -1,31 +1,8 @@
 /* Categorie scorrevoli, filtro Site/esterni, elenco nelle card, preferiti */
 /* Categorie principali: scorrimento con frecce, barra, oppure "Vedi tutte" */
 .toolbar__tools { display: flex; gap: 8px; }
-.chips-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.chips-row .chips {
-  flex: 1;
-  padding: 2px 0 8px;
-  mask-image: none;
-  -webkit-mask-image: none;
-  scroll-snap-type: none;
-  scrollbar-width: thin;
-  scrollbar-color: var(--accent) var(--surface-2);
-}
-.chips-row .chips::-webkit-scrollbar { display: block; height: 6px; }
-.chips-row .chips::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 6px; }
-.chips-arrow {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--surface);
-}
-.chips-row .chips { cursor: grab; user-select: none; }
-.chips-arrow:disabled { opacity: 0.3; cursor: default; }
 .toolbar.is-expanded { position: static; }
 .toolbar.is-expanded .chips { flex-wrap: wrap; overflow: visible; }
-.toolbar.is-expanded .chips-arrow { display: none; }
 /* Filtro Cartella Site / Esterni */
 .source { display: flex; flex-wrap: wrap; gap: 8px; }
 .source button {
@@ -87,8 +64,6 @@
   .cat-grid { grid-template-columns: 1fr; }
   .cat-card { padding: 16px; }
   .cat-card .cat-card__preview { display: block; }
-  .chips-arrow { width: 30px; height: 30px; }
-  .chips-row { gap: 5px; }
 }
 
 /* Filtro attivo, con i colori originali */
