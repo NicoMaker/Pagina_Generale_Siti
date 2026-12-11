@@ -229,7 +229,7 @@ export function createCatalog({ categories, projects, byId }) {
       .map(([key, items]) => {
         const c = catByKey.get(key);
         return `
-          <div class="proj-group">
+          <div class="proj-group" id="grp-${escapeHtml(key)}">
             <h3 class="proj-group__title" style="--h:${c.hue}">
               <span class="tile"><i class="fas ${c.icon}"></i></span>
               ${escapeHtml(c.name)} <small>${items.length}</small>
@@ -241,6 +241,15 @@ export function createCatalog({ categories, projects, byId }) {
   }
 
   // ---------- Recenti ----------
+  const hostOf = (url) => {
+    try {
+      return new URL(url).hostname.replace(/^www\./, "");
+    } catch {
+      return url;
+    }
+  };
+  // "Site/Animals/Gatto/index.html" -> "Site/Animals/Gatto"
+  const pathOf = (link) => link.replace(/\/[^/]*\.html?$/i, "");
   function renderRecent() {
     const items = storage
       .recent()
@@ -248,13 +257,20 @@ export function createCatalog({ categories, projects, byId }) {
       .filter(Boolean);
     recentBlock.hidden = items.length === 0;
     recentList.innerHTML = items
-      .map(
-        (p) => `
+      .map((p) => {
+        const where = p.external
+          ? `<small class="recent__where is-ext"><i class="fas fa-globe"></i> Esterno · ${escapeHtml(hostOf(p.link))}</small>`
+          : `<small class="recent__where is-site"><i class="fas fa-folder"></i> ${escapeHtml(pathOf(p.link))}</small>`;
+        return `
         <a class="recent__item" href="${escapeHtml(p.link)}" target="_blank" rel="noopener"
-          data-open="${escapeHtml(p.id)}">
-          <i class="fas ${p.icon}"></i><span>${escapeHtml(p.name)}</span>
-        </a>`,
-      )
+          title="${escapeHtml(p.link)}" data-open="${escapeHtml(p.id)}">
+          <i class="fas ${p.icon}"></i>
+          <span class="recent__text">
+            <span class="recent__name">${escapeHtml(p.name)}</span>
+            ${where}
+          </span>
+        </a>`;
+      })
       .join("");
   }
 
@@ -274,9 +290,10 @@ export function createCatalog({ categories, projects, byId }) {
       .map((k) => catByKey.get(k))
       .map((c) => {
         const n = scope.filter((p) => p.catKey === c.key).length;
-        return `<span class="cat-tag" style="--h:${c.hue}"><i class="fas ${c.icon}"></i> ${escapeHtml(c.name)} <small>${n}</small></span>`;
+        return `<button type="button" class="cat-tag" data-goto="grp-${escapeHtml(c.key)}" style="--h:${c.hue}"><i class="fas ${c.icon}"></i> ${escapeHtml(c.name)} <small>${n}</small></button>`;
       })
       .join("");
+    const hasSelection = state.cats.size > 0 || state.fav;
     return `
       <div class="cat-head" style="--h:${first ? first.hue : 170}">
         <span class="tile"><i class="fas ${icon}"></i></span>
@@ -284,9 +301,13 @@ export function createCatalog({ categories, projects, byId }) {
           <h3>${escapeHtml(title)}</h3>
           <p>${scope.length} ${scope.length === 1 ? "progetto" : "progetti"}</p>
         </div>
-        <button type="button" class="btn btn--ghost" data-clear>
+        ${
+          hasSelection
+            ? `<button type="button" class="btn btn--ghost" data-clear>
           <i class="fas fa-arrow-left"></i> Tutte le categorie
-        </button>
+        </button>`
+            : ""
+        }
         <div class="cat-head__tags">${tags}</div>
       </div>`;
   }
@@ -298,26 +319,19 @@ export function createCatalog({ categories, projects, byId }) {
     if (tokens.length)
       scope = scope.filter((p) => tokens.every((t) => p.search.includes(t)));
 
-    const filtered = state.cats.size > 0 || state.fav || tokens.length > 0;
     const nCats = new Set(scope.map((p) => p.catKey)).size;
     const cats = `${nCats} ${nCats === 1 ? "categoria" : "categorie"}`;
     let html = "";
     let status = "";
 
-    if (!filtered) {
-      // Nessun filtro: griglia con tutte le categorie e i loro progetti
-      const visible = categories.filter((c) => bySource(c.projects).length);
-      html = `<div class="cat-grid">${visible.map(categoryCard).join("")}</div>`;
-      status = `${cats} · ${scope.length} progetti`;
-    } else {
-      const head = state.cats.size || state.fav ? selectionHead(scope) : "";
-      html = head + groupedProjects(scope, tokens, state.fav || nCats > 1);
-      if (tokens.length)
-        status = `${scope.length} ${scope.length === 1 ? "risultato" : "risultati"} per “${state.query.trim()}” in ${cats}`;
-      else if (state.fav)
-        status = `${scope.length} ${scope.length === 1 ? "preferito" : "preferiti"} · ${cats}`;
-      else status = `${scope.length} progetti · ${cats}`;
-    }
+    // Sempre divisi per categoria: con "Tutte" una sezione per ogni categoria
+    const head = selectionHead(scope);
+    html = head + groupedProjects(scope, tokens, state.fav || nCats > 1);
+    if (tokens.length)
+      status = `${scope.length} ${scope.length === 1 ? "risultato" : "risultati"} per “${state.query.trim()}” in ${cats}`;
+    else if (state.fav)
+      status = `${scope.length} ${scope.length === 1 ? "preferito" : "preferiti"} · ${cats}`;
+    else status = `${scope.length} progetti · ${cats}`;
 
     emptyText.textContent = state.fav
       ? "Nessun preferito qui: tocca la stella su un progetto per salvarlo, oppure cambia le categorie scelte."
@@ -339,6 +353,14 @@ export function createCatalog({ categories, projects, byId }) {
   }
 
   section.addEventListener("click", async (e) => {
+    // tag nella testata: scorre alla sezione di quella categoria
+    const goto = e.target.closest("[data-goto]");
+    if (goto) {
+      document
+        .getElementById(goto.dataset.goto)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     // chip categoria: seleziona / deseleziona (anche piu' di una)
     const chipCat = e.target.closest(".chip[data-cat]");
     if (chipCat) {
