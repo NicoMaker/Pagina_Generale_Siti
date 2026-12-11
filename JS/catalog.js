@@ -286,11 +286,16 @@ export function createCatalog({ categories, projects, byId }) {
         ? first.name
         : `${keys.length} categorie`;
     const icon = state.fav ? "fa-star" : first ? first.icon : "fa-layer-group";
+    const max = Math.max(
+      1,
+      ...keys.map((k) => scope.filter((p) => p.catKey === k).length),
+    );
     const tags = keys
       .map((k) => catByKey.get(k))
       .map((c) => {
         const n = scope.filter((p) => p.catKey === c.key).length;
-        return `<button type="button" class="cat-tag" data-goto="grp-${escapeHtml(c.key)}" style="--h:${c.hue}"><i class="fas ${c.icon}"></i> ${escapeHtml(c.name)} <small>${n}</small></button>`;
+        const share = Math.round((n / max) * 100);
+        return `<button type="button" class="cat-tag" data-goto="grp-${escapeHtml(c.key)}" style="--h:${c.hue}; --p:${share}%" title="Vai a ${escapeHtml(c.name)}"><span class="cat-tag__icon"><i class="fas ${c.icon}" aria-hidden="true"></i></span><span class="cat-tag__name">${escapeHtml(c.name)}</span><small>${n}</small></button>`;
       })
       .join("");
     const hasSelection = state.cats.size > 0 || state.fav;
