@@ -24,7 +24,7 @@ const MEDIA = [
   "https://i.pinimg.com/originals/79/4d/c7/794dc781fac63ab4d0788544d09a28d0.gif",
   "https://i.pinimg.com/originals/78/b9/d0/78b9d0566062f37a1b308cb5ababdc20.jpg",
   "https://i.pinimg.com/originals/7d/ea/95/7dea95bd12faaed5c6d30d95da5801d3.gif",
-  "https://media.tenor.com/vG9flBcY818AAAAC/renne-babbo-natale.gif"
+  "https://media.tenor.com/vG9flBcY818AAAAC/renne-babbo-natale.gif",
 ];
 
 const BASE = document.body.dataset.day ? "../" : "";
@@ -35,7 +35,10 @@ const year = () => new Date(now() + 36e5).getUTCFullYear();
 // mezzanotte italiana (a dicembre UTC+1)
 const opensAt = (n) => Date.UTC(year(), 11, n) - 36e5;
 const isOpen = (n) => now() >= opensAt(n);
-const nextDay = () => { for (let n = 1; n <= 25; n++) if (!isOpen(n)) return n; return 0; };
+const nextDay = () => {
+  for (let n = 1; n <= 25; n++) if (!isOpen(n)) return n;
+  return 0;
+};
 const href = (n) => `${BASE}Giorni/${n}.html`;
 const p2 = (v) => String(v).padStart(2, "0");
 
@@ -45,15 +48,26 @@ async function syncClock() {
   try {
     const c = new AbortController();
     setTimeout(() => c.abort(), 3000);
-    const r = await fetch(location.href, { method: "HEAD", cache: "no-store", signal: c.signal });
+    const r = await fetch(location.href, {
+      method: "HEAD",
+      cache: "no-store",
+      signal: c.signal,
+    });
     const t = Date.parse(r.headers.get("date"));
     if (t) skew = t - Date.now();
-  } catch { /* offline: resta l'ora del dispositivo */ }
+  } catch {
+    /* offline: resta l'ora del dispositivo */
+  }
 }
 
 const left = (n) => {
   const s = Math.max(0, Math.ceil((opensAt(n) - now()) / 1000));
-  return [Math.floor(s / 86400), Math.floor((s % 86400) / 3600), Math.floor((s % 3600) / 60), s % 60];
+  return [
+    Math.floor(s / 86400),
+    Math.floor((s % 86400) / 3600),
+    Math.floor((s % 3600) / 60),
+    s % 60,
+  ];
 };
 const countdown = (n) =>
   `<div class="cdw" data-cd="${n}">${["giorni", "ore", "min", "sec"].map((k) => `<div class="cdb"><b>00</b><small>${k}</small></div>`).join("")}</div>`;
@@ -67,8 +81,10 @@ const ornament = (n) => {
 };
 
 function home() {
-  const nx = nextDay(), ready = nx ? nx - 1 : 25;
-  let n = 1, h = `<h1>🎄 Calendario dell'Avvento ${year()}</h1>
+  const nx = nextDay(),
+    ready = nx ? nx - 1 : 25;
+  let n = 1,
+    h = `<h1>🎄 Calendario dell'Avvento ${year()}</h1>
   <p class="sub">${ready ? `Tocca un giorno · ${ready} apert${ready === 1 ? "o" : "i"}, ${25 - ready} in arrivo` : "Il calendario si apre il 1° dicembre"}</p>
   ${nx ? `<div class="next-w"><p class="note">Prossima casella: ${nx} dicembre</p>${countdown(nx)}</div>` : `<p class="sub">🎅 Tutte le caselle sono aperte. Buon Natale!</p>`}
   <div class="xtree"><div class="star">⭐</div>`;
@@ -81,8 +97,11 @@ function home() {
     }
     h += "</div>";
   });
-  return h + `<div class="trunk"></div><div class="gifts"><span>🎁</span><span>🎄</span><span>🎁</span></div><span class="santa-w">🎅<em>Ho ho ho!</em></span><span class="side l1">⛄</span><span class="rudolph">🦌<b></b></span><span class="side l2">🔔</span><span class="side r1">🦌</span><span class="side r2">🧦</span><span class="side l3">🍬</span><span class="side r3">❄️</span></div>
-  <p class="merry">Merry Christmas! 🎄<br>© ${year()} Calendario dell'Avvento</p>`;
+  return (
+    h +
+    `<div class="trunk"></div><div class="gifts"><span>🎁</span><span>🎄</span><span>🎁</span></div><span class="santa-w">🎅<em>Ho ho ho!</em></span><span class="side l1">⛄</span><span class="rudolph">🦌<b></b></span><span class="side l2">🔔</span><span class="side r1">🦌</span><span class="side r2">🧦</span><span class="side l3">🍬</span><span class="side r3">❄️</span></div>
+  <p class="merry">Merry Christmas! 🎄<br>© ${year()} Calendario dell'Avvento</p>`
+  );
 }
 
 const arrow = (n, cls, sym, label) =>
@@ -95,9 +114,12 @@ const bar = (d, mid = "") =>
 function dayPage(d) {
   const open = isOpen(d);
   const strip = Array.from({ length: 25 }, (_, i) => i + 1)
-    .map((i) => isOpen(i)
-      ? `<a class="chip2 ready ${i === d ? "cur" : ""}" href="${href(i)}">${i}</a>`
-      : `<a class="chip2 locked" aria-disabled="true" data-closed="${i}">${i}</a>`).join("");
+    .map((i) =>
+      isOpen(i)
+        ? `<a class="chip2 ready ${i === d ? "cur" : ""}" href="${href(i)}">${i}</a>`
+        : `<a class="chip2 locked" aria-disabled="true" data-closed="${i}">${i}</a>`,
+    )
+    .join("");
   const body = open
     ? `<div class="card gift-card${d === 25 ? " xmas" : ""}">
         <span class="stt ready">✅ Casella aperta</span>
@@ -115,10 +137,13 @@ function dayPage(d) {
 function showPicture(d) {
   const box = document.querySelector(".frame");
   if (!box) return;
-  const img = new Image(), src = MEDIA[d - 1];
+  const img = new Image(),
+    src = MEDIA[d - 1];
   img.alt = `Sorpresa del ${d} dicembre`;
   img.referrerPolicy = "no-referrer";
-  img.onerror = () => (box.innerHTML = '<div class="nofoto" role="img" aria-label="Immagine non disponibile">🎁</div>');
+  img.onerror = () =>
+    (box.innerHTML =
+      '<div class="nofoto" role="img" aria-label="Immagine non disponibile">🎁</div>');
   img.src = /^https?:/.test(src) ? src : BASE + src;
   box.append(img);
 }
@@ -137,7 +162,10 @@ function toast(n) {
 }
 document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-closed]");
-  if (el) { e.preventDefault(); toast(+el.dataset.closed); }
+  if (el) {
+    e.preventDefault();
+    toast(+el.dataset.closed);
+  }
 });
 
 let state = "";
@@ -146,10 +174,14 @@ function render() {
   state = stateKey();
   const app = document.getElementById("app");
   app.innerHTML = `<adv-app>${DAY ? dayPage(DAY) : home()}</adv-app>`;
-  if (!DAY) app.querySelectorAll(".tier").forEach((e, t) => (e.style.clipPath = branchy(t)));
+  if (!DAY)
+    app
+      .querySelectorAll(".tier")
+      .forEach((e, t) => (e.style.clipPath = branchy(t)));
   else {
     if (isOpen(DAY)) showPicture(DAY);
-    const s = app.querySelector(".strip"), c = s.querySelector(".cur");
+    const s = app.querySelector(".strip"),
+      c = s.querySelector(".cur");
     s.scrollLeft = c.offsetLeft - s.clientWidth / 2 + c.offsetWidth / 2;
   }
   tick();
