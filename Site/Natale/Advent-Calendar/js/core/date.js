@@ -43,7 +43,6 @@ const left = (n) => {
 const countdown = (n) =>
   `<div class="cdw" data-cd="${n}">${["giorni", "ore", "min", "sec"].map((k) => `<div class="cdb"><b>00</b><small>${k}</small></div>`).join("")}</div>`;
 
-
 // quanti giorni mancano a Natale, contati da OGGI (ora italiana) e non dalla casella aperta
 const giorniANatale = () => {
   const d = new Date(now() + 36e5),
