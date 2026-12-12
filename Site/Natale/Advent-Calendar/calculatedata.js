@@ -80,11 +80,27 @@ const ornament = (n) => {
     : `<a class="${cls}" role="link" aria-disabled="true" data-closed="${n}" title="${n} dicembre · chiusa">${n}</a>`;
 };
 
+// striscia con i numeri da 1 a 25 (come in AoC): verdi = aperte, spente = chiuse, oro = giorno corrente
+const chips = (cur) =>
+  Array.from({ length: 25 }, (_, i) => i + 1)
+    .map((i) =>
+      isOpen(i)
+        ? `<a class="chip2 ready ${i === cur ? "cur" : ""}" href="${href(i)}" title="${i} dicembre · aperta">${i}</a>`
+        : `<a class="chip2 locked" aria-disabled="true" data-closed="${i}" title="${i} dicembre · chiusa">${i}</a>`,
+    )
+    .join("");
+// ultimo giorno aperto (0 se il calendario non è ancora iniziato)
+const lastOpen = () => (nextDay() ? nextDay() - 1 : 25);
+const homeBar = () => {
+  const r = lastOpen();
+  return `<aoc-nav><div class="bar nav"><span class="note mid">${r ? `${r}/25 apert${r === 1 ? "a" : "e"}` : "Si parte il 1° dicembre"}</span></div><div class="strip" role="group" aria-label="Giorni 1–25">${chips(r)}</div></aoc-nav>`;
+};
+
 function home() {
   const nx = nextDay(),
     ready = nx ? nx - 1 : 25;
   let n = 1,
-    h = `<h1>🎄 Calendario dell'Avvento ${year()}</h1>
+    h = `${homeBar()}<h1>🎄 Calendario dell'Avvento ${year()}</h1>
   <p class="sub">${ready ? `Tocca un giorno · ${ready} apert${ready === 1 ? "o" : "i"}, ${25 - ready} in arrivo` : "Il calendario si apre il 1° dicembre"}</p>
   ${nx ? `<div class="next-w"><p class="note">Prossima casella: ${nx} dicembre</p>${countdown(nx)}</div>` : `<p class="sub">🎅 Tutte le caselle sono aperte. Buon Natale!</p>`}
   <div class="xtree"><div class="star">⭐</div>`;
@@ -113,13 +129,7 @@ const bar = (d, mid = "") =>
 
 function dayPage(d) {
   const open = isOpen(d);
-  const strip = Array.from({ length: 25 }, (_, i) => i + 1)
-    .map((i) =>
-      isOpen(i)
-        ? `<a class="chip2 ready ${i === d ? "cur" : ""}" href="${href(i)}">${i}</a>`
-        : `<a class="chip2 locked" aria-disabled="true" data-closed="${i}">${i}</a>`,
-    )
-    .join("");
+  const strip = chips(d);
   const body = open
     ? `<div class="card gift-card${d === 25 ? " xmas" : ""}">
         <span class="stt ready">✅ Casella aperta</span>
@@ -178,12 +188,10 @@ function render() {
     app
       .querySelectorAll(".tier")
       .forEach((e, t) => (e.style.clipPath = branchy(t)));
-  else {
-    if (isOpen(DAY)) showPicture(DAY);
-    const s = app.querySelector(".strip"),
-      c = s.querySelector(".cur");
-    s.scrollLeft = c.offsetLeft - s.clientWidth / 2 + c.offsetWidth / 2;
-  }
+  if (DAY && isOpen(DAY)) showPicture(DAY);
+  const s = app.querySelector(".strip"),
+    c = s && s.querySelector(".cur");
+  if (c) s.scrollLeft = c.offsetLeft - s.clientWidth / 2 + c.offsetWidth / 2;
   tick();
 }
 
