@@ -19,7 +19,7 @@ function home() {
   return (
     h +
     `<div class="trunk"></div><div class="gifts"><span>🎁</span><span>🎄</span><span>🎁</span></div><span class="santa-w">🎅<em>Ho ho ho!</em></span><span class="side l1">⛄</span><span class="rudolph">🦌<b></b></span><span class="side l2">🔔</span><span class="side r1">🦌</span><span class="side r2">🧦</span><span class="side l3">🍬</span><span class="side r3">❄️</span></div>
-  <div class="links"><a class="ext" href="../index.html">⭐ Advent of Code</a></div>
+  <div class="links"><a class="ext" href="https://nicomaker.github.io/Advent_of_Code_2026/">⭐ Advent of Code</a></div>
   <p class="merry">Merry Christmas! 🎄<br>© ${year()} Calendario dell'Avvento</p>`
   );
 }

@@ -76,6 +76,10 @@ body[data-day] .gift-card {
 /* il pulsante musica non deve coprire la barra */
 body[data-day] .audio-button {
   top: auto;
+  /* al centro: a destra copriva la freccia del giorno successivo */
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
   bottom: calc(34px + env(safe-area-inset-bottom, 0px));
 }
 @media (max-width: 600px) {

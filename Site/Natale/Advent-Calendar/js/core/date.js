@@ -10,7 +10,7 @@ const nextDay = () => {
   for (let n = 1; n <= 25; n++) if (!isOpen(n)) return n;
   return 0;
 };
-const href = (n) => `${BASE}giorni/${p2(n)}/index.html`;
+const href = (n) => `${BASE}Giorni/${p2(n)}/index.html`;
 const p2 = (v) => String(v).padStart(2, "0");
 
 // Usa l'ora del server (se il sito è online): cambiare la data del dispositivo non serve.
@@ -43,17 +43,24 @@ const left = (n) => {
 const countdown = (n) =>
   `<div class="cdw" data-cd="${n}">${["giorni", "ore", "min", "sec"].map((k) => `<div class="cdb"><b>00</b><small>${k}</small></div>`).join("")}</div>`;
 
-// quanti giorni mancano a Natale, da oggi (ora italiana)
-const natale = () => {
+
+// quanti giorni mancano a Natale, contati da OGGI (ora italiana) e non dalla casella aperta
+const giorniANatale = () => {
   const d = new Date(now() + 36e5),
-    oggi = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()),
-    k = Math.round((Date.UTC(d.getUTCFullYear(), 11, 25) - oggi) / 864e5);
+    oggi = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  return Math.round((Date.UTC(d.getUTCFullYear(), 11, 25) - oggi) / 864e5);
+};
+// frase da mostrare (vuota dopo Natale)
+const testoNatale = () => {
+  const k = giorniANatale();
   if (k < 0) return "";
-  const testo =
-    k > 1
-      ? `Mancano ${k} giorni a Natale`
-      : k === 1
-        ? "Manca 1 giorno a Natale"
-        : "Oggi è Natale! 🎅";
-  return `<div class="natale"><p class="note">${testo}</p></div>`;
+  return k > 1
+    ? `Mancano ${k} giorni a Natale`
+    : k === 1
+      ? "Manca 1 giorno a Natale"
+      : "Oggi è Natale! 🎅";
+};
+const natale = () => {
+  const testo = testoNatale();
+  return testo ? `<div class="natale"><p class="note">${testo}</p></div>` : "";
 };

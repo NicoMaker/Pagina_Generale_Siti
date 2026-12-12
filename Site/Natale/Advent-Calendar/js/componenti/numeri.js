@@ -1,6 +1,6 @@
 const ornament = (n) => {
   const open = isOpen(n);
-  const cls = `day b${n % 3} ${open ? "ready" : "wait locked"}${n === nextDay() ? " next" : ""}`;
+  const cls = `day b${n % 3} ${open ? "ready" : "wait locked"}${open && n === nextDay() ? " next" : ""}`;
   return open
     ? `<a class="${cls}" href="${href(n)}" title="${n} dicembre · aperta">${n}</a>`
     : `<a class="${cls}" role="link" aria-disabled="true" data-closed="${n}" title="${n} dicembre · chiusa">${n}</a>`;

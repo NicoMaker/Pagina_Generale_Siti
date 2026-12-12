@@ -1,14 +1,16 @@
 function dayPage(d) {
   const open = isOpen(d);
   const strip = chips(d);
+  // la barra segue la data di oggi, come il conto alla rovescia
+  const oggi = Math.min(25, Math.max(1, 25 - giorniANatale()));
   const body = open
     ? `<div class="card gift-card${d === 25 ? " xmas" : ""}">
         <span class="stt ready">✅ Casella aperta</span>
         <div class="daybadge"><b>${d}</b><small>dicembre</small></div>
-        <h2>${d === 25 ? "Buon Natale! 🎅" : "La sorpresa di oggi"}</h2>
+        <h2>${d === 25 ? "Buon Natale! 🎅" : d === 25 - giorniANatale() ? "La sorpresa di oggi" : `La sorpresa del ${d} dicembre`}</h2>
         <figure class="frame"></figure>
-        <div class="prog" role="progressbar" aria-valuemin="1" aria-valuemax="25" aria-valuenow="${d}" aria-label="Avanzamento verso Natale"><i style="width:${(d / 25) * 100}%"></i></div>
-        <p class="note">${d === 25 ? "Tutte le caselle sono aperte ✨" : `Giorno ${d} di 25 · mancano ${25 - d} giorn${25 - d === 1 ? "o" : "i"} a Natale`}</p>
+        <div class="prog" role="progressbar" aria-valuemin="1" aria-valuemax="25" aria-valuenow="${oggi}" aria-label="Avanzamento verso Natale"><i style="width:${(oggi / 25) * 100}%"></i></div>
+        <p class="note">Casella ${d} di 25${testoNatale() ? ` · ${testoNatale()}` : ""}</p>
       </div>`
     : `<div class="card locked-page"><span class="stt wait">⏳ Casella chiusa</span><div class="santa big">🎅</div><h2>Non è ancora il momento!</h2><p>La casella ${d} si apre il ${d} dicembre ${year()} a mezzanotte.</p>${countdown(d)}</div>`;
   return `<adv-nav><div class="riga"><a class="home" href="${BASE}index.html" title="Home" aria-label="Home">🏠</a><div class="strip" role="group" aria-label="Giorni 1–25">${strip}</div></div></adv-nav>${body}<adv-foot><div class="bar foot">${bar(d)}</div></adv-foot>`;
