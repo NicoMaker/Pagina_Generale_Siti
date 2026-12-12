@@ -1,0 +1,148 @@
+/* ========== look moderno: vetro, aurora, transizioni ========== */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 40% at 20% 30%, #e6394622, transparent 70%),
+    radial-gradient(35% 35% at 80% 20%, #ffd16620, transparent 70%),
+    radial-gradient(45% 45% at 60% 80%, #2a9d8f2a, transparent 70%);
+  animation: aur 18s ease-in-out infinite alternate;
+}
+@keyframes aur {
+  to {
+    transform: translate3d(4%, -3%, 0) rotate(8deg) scale(1.1);
+  }
+}
+h1 {
+  background: linear-gradient(90deg, #ffd166, #fff3b0, #ffd166);
+  background-size: 200%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shine 5s linear infinite;
+}
+@keyframes shine {
+  to {
+    background-position: 200% 0;
+  }
+}
+.card {
+  background: linear-gradient(160deg, #16382ac8, #0c1d15c8);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid #ffffff26;
+  border-radius: 20px;
+  box-shadow:
+    0 10px 30px #0006,
+    inset 0 1px 0 #ffffff1a;
+  transition:
+    transform 0.3s,
+    box-shadow 0.3s;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 40px #0008,
+    inset 0 1px 0 #ffffff26;
+}
+.back,
+.btn {
+  border-radius: 99px;
+  transition:
+    transform 0.15s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+.btn {
+  background: linear-gradient(135deg, #f0505c, #c62837);
+  box-shadow: 0 4px 16px #e6394655;
+}
+.btn:hover,
+.back:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px #e6394677;
+}
+.back:hover:not(:disabled) {
+  background: #ffffff2a;
+}
+.btn:active,
+.back:active,
+.day:active {
+  transform: scale(0.94);
+}
+.res div {
+  background: linear-gradient(160deg, #0a1a12, #06110c);
+  border: 1px solid #ffd16688;
+  border-style: solid;
+  box-shadow:
+    0 0 22px #ffd16618,
+    inset 0 0 18px #ffd1660d;
+  position: relative;
+  overflow: hidden;
+}
+.res div::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    #ffd16622 50%,
+    transparent 70%
+  );
+  transform: translateX(-100%);
+  animation: sweep 4s ease-in-out infinite;
+}
+@keyframes sweep {
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+.res b {
+  text-shadow: 0 0 16px #ffd16688;
+}
+.res b.pop {
+  animation: popn 0.5s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes popn {
+  from {
+    transform: scale(0.7);
+    opacity: 0.3;
+  }
+}
+.viz.in > * {
+  animation: vin 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes vin {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+}
+.frow {
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.frow:hover {
+  border-color: #ffd16655;
+  background: #ffffff12;
+}
+.fld input:focus,
+.fld select:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px #ffd16633;
+}
+.gc {
+  transition:
+    transform 0.12s,
+    background 0.2s;
+}
+.gc:active {
+  transform: scale(0.85);
+}

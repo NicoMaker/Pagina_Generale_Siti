@@ -1,0 +1,261 @@
+/* ========== pagine del calendario ========== */
+.next-w {
+  text-align: center;
+}
+.gift-card {
+  text-align: center;
+  padding: 20px 14px;
+}
+.gift-card h2 {
+  font-size: clamp(24px, 6vw, 34px);
+}
+.frame {
+  margin: 14px auto 6px;
+  padding: 10px;
+  max-width: 560px;
+  border-radius: 20px;
+  background: repeating-linear-gradient(
+    45deg,
+    #e63946 0 14px,
+    #f1f7ed 14px 28px
+  );
+  box-shadow: 0 14px 40px #000a;
+  animation: reveal 0.8s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.frame img {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  border-radius: 12px;
+  background: #06110c;
+}
+.frame .nofoto {
+  display: grid;
+  place-items: center;
+  min-height: 240px;
+  border-radius: 12px;
+  background: #06110c;
+  font-size: 90px;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.8) rotate(-3deg);
+  }
+}
+.audio-button {
+  position: fixed;
+  right: 10px;
+  top: calc(30px + env(safe-area-inset-top, 0px));
+  z-index: 15;
+  background: #0b1a14cc;
+  color: var(--tx);
+  border: 1px solid #ffffff44;
+  border-radius: 99px;
+  padding: 7px 12px;
+  font:
+    700 13px Georgia,
+    serif;
+  cursor: pointer;
+}
+.audio-button.playing {
+  background: var(--gold);
+  color: #3b2a00;
+}
+a.day,
+a.chip2,
+a.back,
+a.btn {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+}
+a.back.off {
+  opacity: 0.3;
+  pointer-events: none;
+}
+.merry {
+  text-align: center;
+  color: var(--mut);
+  margin: 24px 0 0;
+}
+adv-app {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+  .sleigh {
+    display: none;
+  }
+}
+.locked-page .santa.big {
+  margin-top: 26px;
+}
+
+/* caselle future: non cliccabili */
+.day.locked,
+.chip2.locked,
+.back.off {
+  cursor: not-allowed;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 100;
+  max-width: calc(100vw - 32px);
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: #0d2a1fee;
+  color: #fff;
+  border: 1px solid #ffffff33;
+  box-shadow: 0 8px 28px #0008;
+  font-size: 0.95rem;
+  text-align: center;
+  animation: toast-in 0.25s ease-out;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 12px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ========== pagina del singolo giorno ========== */
+.gift-card {
+  position: relative;
+  max-width: 680px;
+  margin: 44px auto 0;
+  padding: 44px 16px 24px;
+  border-color: #ffd16655;
+  background:
+    linear-gradient(
+      90deg,
+      transparent calc(50% - 14px),
+      #e6394633 calc(50% - 14px) calc(50% + 14px),
+      transparent calc(50% + 14px)
+    ),
+    linear-gradient(160deg, #16382af0, #0c1d15f0);
+  box-shadow:
+    0 18px 50px #000a,
+    0 0 0 1px #ffd16622,
+    inset 0 1px 0 #ffffff26;
+}
+.gift-card::before {
+  content: "🎀";
+  position: absolute;
+  top: -30px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 56px;
+  line-height: 1;
+  filter: drop-shadow(0 6px 8px #0008);
+}
+.gift-card:hover {
+  transform: none;
+}
+.gift-card h2 {
+  margin: 6px 0 0;
+  color: var(--gold);
+  letter-spacing: 0.3px;
+}
+.daybadge {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  width: 92px;
+  height: 92px;
+  margin: 14px auto 4px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 32% 28%,
+    #fff1b8,
+    var(--gold) 45%,
+    #d99a1a
+  );
+  color: #3b2a00;
+  border: 3px solid #fff3;
+  box-shadow:
+    0 0 0 6px #ffd16626,
+    0 10px 26px #000a,
+    0 0 34px #ffd16655;
+  font-family: Georgia, serif;
+}
+.daybadge b {
+  font-size: 42px;
+  line-height: 0.95;
+}
+.daybadge small {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.gift-card .stt {
+  margin: 0 auto;
+}
+.frame {
+  box-shadow:
+    0 14px 40px #000a,
+    0 0 40px #e6394640;
+}
+.prog {
+  max-width: 320px;
+  height: 8px;
+  margin: 18px auto 8px;
+  border-radius: 99px;
+  background: #ffffff1c;
+  overflow: hidden;
+}
+.prog i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--red), var(--gold));
+  box-shadow: 0 0 10px var(--gold);
+}
+.gift-card.xmas .daybadge {
+  background: radial-gradient(
+    circle at 32% 28%,
+    #ff9aa2,
+    var(--red) 55%,
+    #9b1d28
+  );
+  color: #fff;
+}
+body[data-day] .strip {
+  scroll-snap-type: x proximity;
+}
+body[data-day] .chip2 {
+  scroll-snap-align: center;
+}
+@media (max-width: 600px) {
+  body[data-day] #app {
+    padding-top: 52px;
+  }
+  .gift-card {
+    margin-top: 40px;
+    padding: 40px 12px 20px;
+  }
+  .daybadge {
+    width: 80px;
+    height: 80px;
+  }
+  .daybadge b {
+    font-size: 36px;
+  }
+  .daybadge small {
+    font-size: 9.5px;
+    letter-spacing: 1px;
+  }
+}
