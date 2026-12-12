@@ -91,16 +91,12 @@ const chips = (cur) =>
     .join("");
 // ultimo giorno aperto (0 se il calendario non è ancora iniziato)
 const lastOpen = () => (nextDay() ? nextDay() - 1 : 25);
-const homeBar = () => {
-  const r = lastOpen();
-  return `<aoc-nav><div class="bar nav"><span class="note mid">${r ? `${r}/25 apert${r === 1 ? "a" : "e"}` : "Si parte il 1° dicembre"}</span></div><div class="strip" role="group" aria-label="Giorni 1–25">${chips(r)}</div></aoc-nav>`;
-};
 
 function home() {
   const nx = nextDay(),
     ready = nx ? nx - 1 : 25;
   let n = 1,
-    h = `${homeBar()}<h1>🎄 Calendario dell'Avvento ${year()}</h1>
+    h = `<h1>🎄 Calendario dell'Avvento ${year()}</h1>
   <p class="sub">${ready ? `Tocca un giorno · ${ready} apert${ready === 1 ? "o" : "i"}, ${25 - ready} in arrivo` : "Il calendario si apre il 1° dicembre"}</p>
   ${nx ? `<div class="next-w"><p class="note">Prossima casella: ${nx} dicembre</p>${countdown(nx)}</div>` : `<p class="sub">🎅 Tutte le caselle sono aperte. Buon Natale!</p>`}
   <div class="xtree"><div class="star">⭐</div>`;
@@ -140,7 +136,7 @@ function dayPage(d) {
         <p class="note">${d === 25 ? "Tutte le caselle sono aperte ✨" : `Giorno ${d} di 25 · mancano ${25 - d} giorn${25 - d === 1 ? "o" : "i"} a Natale`}</p>
       </div>`
     : `<div class="card locked-page"><span class="stt wait">⏳ Casella chiusa</span><div class="santa big">🎅</div><h2>Non è ancora il momento!</h2><p>La casella ${d} si apre il ${d} dicembre ${year()} a mezzanotte.</p>${countdown(d)}</div>`;
-  return `<aoc-nav><div class="bar nav">${bar(d, `<span class="note mid">${d}/25</span>`)}</div><div class="strip">${strip}</div></aoc-nav>${body}<aoc-foot><div class="bar foot">${bar(d)}</div></aoc-foot>`;
+  return `<aoc-nav><div class="strip" role="group" aria-label="Giorni 1–25">${strip}</div></aoc-nav>${body}<aoc-foot><div class="bar foot">${bar(d)}</div></aoc-foot>`;
 }
 
 // l'immagine viene inserita solo se la casella è aperta
