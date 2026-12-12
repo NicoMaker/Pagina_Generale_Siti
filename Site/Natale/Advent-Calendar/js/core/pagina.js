@@ -20,7 +20,6 @@ function tick() {
   });
 }
 
-
 // lo spazio sopra la pagina segue l'altezza della barra (una o più righe)
 function misuraBarra() {
   const n = document.querySelector("adv-nav");
