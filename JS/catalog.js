@@ -5,6 +5,7 @@ import { escapeHtml, highlight, normalize, tokenize, toast } from "./utils.js";
 import { storage } from "./storage.js";
 
 const FAV = "fav";
+const MAX_RECENT = 5; // quanti "Aperti di recente" mostrare al massimo
 
 export function createCatalog({ categories, projects, byId }) {
   const chipsEl = document.getElementById("chips");
@@ -251,10 +252,19 @@ export function createCatalog({ categories, projects, byId }) {
   // "Site/Animals/Gatto/index.html" -> "Site/Animals/Gatto"
   const pathOf = (link) => link.replace(/\/[^/]*\.html?$/i, "");
   function renderRecent() {
+    // solo ciò che rientra in quello che si sta guardando
+    // (categorie scelte, preferiti, cartella Site / esterni)
+    const visible = new Set(pool().map((p) => p.id));
     const items = storage
       .recent()
       .map((id) => byId.get(id))
-      .filter(Boolean);
+      .filter(
+        (p) =>
+          p &&
+          visible.has(p.id) &&
+          (!state.cats.size || state.cats.has(p.catKey)),
+      )
+      .slice(0, MAX_RECENT);
     recentBlock.hidden = items.length === 0;
     recentList.innerHTML = items
       .map((p) => {

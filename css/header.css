@@ -169,12 +169,6 @@
   font-weight: 700;
   letter-spacing: -0.02em;
 }
-.mobile-menu__link span {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--muted);
-}
 .mobile-menu__link.is-active {
   color: var(--accent);
 }

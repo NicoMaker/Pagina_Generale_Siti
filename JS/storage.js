@@ -4,7 +4,6 @@
 
 const FAV_KEY = "pgs-favorites";
 const RECENT_KEY = "pgs-recent";
-const MAX_RECENT = 6;
 
 function read(key) {
   try {
@@ -41,7 +40,9 @@ export const storage = {
     return [...favorites];
   },
   addRecent(id) {
-    recent = [id, ...recent.filter((r) => r !== id)].slice(0, MAX_RECENT);
+    // si salva tutta la cronologia (senza doppioni): il limite si applica
+    // a video, dopo il filtro per categorie
+    recent = [id, ...recent.filter((r) => r !== id)];
     write(RECENT_KEY, recent);
   },
   recent() {
