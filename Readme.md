@@ -46,7 +46,7 @@ js/                         moduli JavaScript, uno per funzionalità
   storage.js                preferiti e recenti salvati nel browser
   utils.js                  funzioni condivise
 Icons/                      logo chiaro/scuro e avatar
-Site/                       tutti i siti (non modificati)
+Site/                       
 ```
 
 ## Funzionalità
