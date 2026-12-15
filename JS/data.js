@@ -29,7 +29,7 @@ export async function loadCatalog() {
       if (!res.ok) throw new Error(`HTTP ${res.status} su ${file}`);
       const cat = await res.json();
       return { key: cat.key || key, cat };
-    })
+    }),
   );
 
   // 3) normalizza (stessa logica di prima)

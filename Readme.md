@@ -1,5 +1,3 @@
-
-
 # Pagina Generale Siti — versione moderna (AGGIORNATA)
 
 ## Struttura del progetto
@@ -77,11 +75,11 @@ Site/                       tutti i siti (non modificati)
 
 ## Cosa è cambiato rispetto a prima
 
-| Prima | Ora |
-|---|---|
-| `data/categories.json` (unico file) | `data/index.json` (indice) + `data/components/<Cat>.json` (un file per categoria) |
-| `js/data.js` faceva 1 `fetch` | `js/data.js` fa 1 `fetch` per l'indice + 1 per categoria (in parallelo) |
-| Per aggiungere un progetto: apri `categories.json` | Per aggiungere un progetto: apri `data/components/<Categoria>.json` |
+| Prima                                                                | Ora                                                                                                              |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `data/categories.json` (unico file)                                  | `data/index.json` (indice) + `data/components/<Cat>.json` (un file per categoria)                                |
+| `js/data.js` faceva 1 `fetch`                                        | `js/data.js` fa 1 `fetch` per l'indice + 1 per categoria (in parallelo)                                          |
+| Per aggiungere un progetto: apri `categories.json`                   | Per aggiungere un progetto: apri `data/components/<Categoria>.json`                                              |
 | Per aggiungere una categoria: aggiungi una voce in `categories.json` | Per aggiungere una categoria: crea `<Categoria>.json` in `data/components/` + aggiungi voce in `data/index.json` |
 
 **`catalog.js`, `search.js`, `hero.js`, `header.js`, `theme.js`, `preloader.js`, `storage.js`, `utils.js` non cambiano.**
@@ -382,17 +380,17 @@ Il sito funziona correttamente sui principali browser:
 
 ### Problemi Comuni e Soluzioni
 
-| Problema                        | Possibile Causa                     | Soluzione                                        |
-| ------------------------------- | ----------------------------------- | ------------------------------------------------ |
-| Il preloader rimane visibile    | Errore di caricamento JavaScript    | Ricarica la pagina (F5 o Ctrl+R)                 |
-| I progetti non si aprono        | Connessione internet instabile      | Verifica la tua connessione e riprova            |
-| La ricerca non mostra risultati | Termine di ricerca troppo specifico | Prova con termini più generici                   |
-| Menu mobile non si chiude       | Conflitto JavaScript                | Ricarica la pagina e riprova                     |
-| Immagini non caricate           | Problemi di cache o connessione     | Svuota la cache del browser o ricarica la pagina |
-| **Categorie vuote o progetti mancanti** | **File JSON di categoria mancante o non elencato in `index.json`** | **Controlla che il file esista in `data/components/` e che sia elencato in `data/index.json`** |
-| **Errore 404 su `data/index.json`** | **Il file indice non è in `data/`** | **Sposta `index.json` in `data/index.json`** |
+| Problema                                       | Possibile Causa                                                                              | Soluzione                                                                                                                                               |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Il preloader rimane visibile                   | Errore di caricamento JavaScript                                                             | Ricarica la pagina (F5 o Ctrl+R)                                                                                                                        |
+| I progetti non si aprono                       | Connessione internet instabile                                                               | Verifica la tua connessione e riprova                                                                                                                   |
+| La ricerca non mostra risultati                | Termine di ricerca troppo specifico                                                          | Prova con termini più generici                                                                                                                          |
+| Menu mobile non si chiude                      | Conflitto JavaScript                                                                         | Ricarica la pagina e riprova                                                                                                                            |
+| Immagini non caricate                          | Problemi di cache o connessione                                                              | Svuota la cache del browser o ricarica la pagina                                                                                                        |
+| **Categorie vuote o progetti mancanti**        | **File JSON di categoria mancante o non elencato in `index.json`**                           | **Controlla che il file esista in `data/components/` e che sia elencato in `data/index.json`**                                                          |
+| **Errore 404 su `data/index.json`**            | **Il file indice non è in `data/`**                                                          | **Sposta `index.json` in `data/index.json`**                                                                                                            |
 | **Errore 404 su `data/components/<Cat>.json`** | **Cartella sbagliata (`data/categories/` invece di `data/components/`) o nome file diverso** | **Rinomina la cartella in `data/components/` e verifica che il nome del file corrisponda a quello in `data/index.json` (maiuscole/minuscole comprese)** |
-| **Errore 404 su `Utilita.json`** | **Il file si chiama `Utilità.json` (con accento)** | **Rinomina in `Utilita.json` (senza accento) e aggiorna `data/index.json`** |
+| **Errore 404 su `Utilita.json`**               | **Il file si chiama `Utilità.json` (con accento)**                                           | **Rinomina in `Utilita.json` (senza accento) e aggiorna `data/index.json`**                                                                             |
 
 ### Ottimizzazione dell'Esperienza
 

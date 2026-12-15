@@ -3,25 +3,79 @@
   "name": "Utilità",
   "icon": "fa-wrench",
   "projects": [
-    { "name": "Cronometro / Timer", "link": "Site/Utilities/Cronometro_timer/Index.html" },
+    {
+      "name": "Cronometro / Timer",
+      "link": "Site/Utilities/Cronometro_timer/Index.html"
+    },
     { "name": "Traduttore", "link": "Site/Utilities/Traduttore/index.html" },
-    { "name": "Organizzazione Note", "link": "Site/Utilities/Organizzazione_Note/index.html" },
-    { "name": "QR Code Generator", "link": "Site/Utilities/QR_Code_Generator/index.html" },
-    { "name": "Calcolatore di Prezzi con Sconto e Aumento e calcolo percentuale", "link": "Site/Utilities/Calcolatore_Sconto_Aumento/index.html" },
-    { "name": "Convertitore unità di Misura", "link": "Site/Utilities/Convertitore_unità_di_Misura/index.html" },
+    {
+      "name": "Organizzazione Note",
+      "link": "Site/Utilities/Organizzazione_Note/index.html"
+    },
+    {
+      "name": "QR Code Generator",
+      "link": "Site/Utilities/QR_Code_Generator/index.html"
+    },
+    {
+      "name": "Calcolatore di Prezzi con Sconto e Aumento e calcolo percentuale",
+      "link": "Site/Utilities/Calcolatore_Sconto_Aumento/index.html"
+    },
+    {
+      "name": "Convertitore unità di Misura",
+      "link": "Site/Utilities/Convertitore_unità_di_Misura/index.html"
+    },
     { "name": "ToDoList", "link": "Site/Utilities/ToDoList/index.html" },
-    { "name": "Gestione Auto", "link": "Site/Utilities/Gestione_Auto/index.html" },
-    { "name": "Ora giorno in tempo reale", "link": "Site/Utilities/Ora_Giorno_tempo_reale/index.html" },
-    { "name": "Barcode Generator", "link": "Site/Utilities/Barcode_Generator/index.html" },
-    { "name": "Rimuovi Sfondo", "link": "Site/Utilities/Rimuovi_sfondo/index.html" },
-    { "name": "Timer Pomodoro", "link": "Site/Utilities/Timer_Pomodoro/index.html" },
-    { "name": "Calcolo righe di codice", "link": "Site/Utilities/Calcolo_righe_di_codice/index.html" },
-    { "name": "Calcolatore di spese", "link": "Site/Utilities/Calcolatore_Spese/index.html" },
-    { "name": "Convertitore Colori", "link": "Site/Utilities/Convertitore_di_colori/index.html" },
-    { "name": "Ricarica Pieno", "link": "Site/Utilities/Ricarica_pieno/index.html" },
-    { "name": "Tracker Abitudini", "link": "Site/Utilities/Tracker_Abitudini/index.html" },
-    { "name": "Trasforma Immagine in Immagine con Logo e data", "link": "Site/Utilities/Trasforma_immagine_con_logo_e_data/index.html" },
-    { "name": "Gestione Budget", "link": "Site/Utilities/Gestione-budget/index.html" },
-    { "name": "convertitore file e pdf", "link": "Site/Utilities/convertitore-file-e-pdf" }
+    {
+      "name": "Gestione Auto",
+      "link": "Site/Utilities/Gestione_Auto/index.html"
+    },
+    {
+      "name": "Ora giorno in tempo reale",
+      "link": "Site/Utilities/Ora_Giorno_tempo_reale/index.html"
+    },
+    {
+      "name": "Barcode Generator",
+      "link": "Site/Utilities/Barcode_Generator/index.html"
+    },
+    {
+      "name": "Rimuovi Sfondo",
+      "link": "Site/Utilities/Rimuovi_sfondo/index.html"
+    },
+    {
+      "name": "Timer Pomodoro",
+      "link": "Site/Utilities/Timer_Pomodoro/index.html"
+    },
+    {
+      "name": "Calcolo righe di codice",
+      "link": "Site/Utilities/Calcolo_righe_di_codice/index.html"
+    },
+    {
+      "name": "Calcolatore di spese",
+      "link": "Site/Utilities/Calcolatore_Spese/index.html"
+    },
+    {
+      "name": "Convertitore Colori",
+      "link": "Site/Utilities/Convertitore_di_colori/index.html"
+    },
+    {
+      "name": "Ricarica Pieno",
+      "link": "Site/Utilities/Ricarica_pieno/index.html"
+    },
+    {
+      "name": "Tracker Abitudini",
+      "link": "Site/Utilities/Tracker_Abitudini/index.html"
+    },
+    {
+      "name": "Trasforma Immagine in Immagine con Logo e data",
+      "link": "Site/Utilities/Trasforma_immagine_con_logo_e_data/index.html"
+    },
+    {
+      "name": "Gestione Budget",
+      "link": "Site/Utilities/Gestione-budget/index.html"
+    },
+    {
+      "name": "convertitore file e pdf",
+      "link": "Site/Utilities/convertitore-file-e-pdf"
+    }
   ]
 }

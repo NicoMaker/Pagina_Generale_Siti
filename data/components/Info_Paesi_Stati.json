@@ -3,9 +3,21 @@
   "name": "Info Paesi Stati",
   "icon": "fa-globe",
   "projects": [
-    { "name": "Verifica Fuso Orario Città", "link": "Site/Info_Paesi_Stati/Fuso Orario/index.html" },
-    { "name": "Info Stato", "link": "Site/Info_Paesi_Stati/Stati_Info/index.html" },
-    { "name": "Selettore Fuso Orario in Tempo Reale", "link": "Site/Info_Paesi_Stati/Contatore_Tempo_Tempo_Reale_Fuso/index.html" },
-    { "name": "Planisfero", "link": "Site/Info_Paesi_Stati/Planisfero/index.html" }
+    {
+      "name": "Verifica Fuso Orario Città",
+      "link": "Site/Info_Paesi_Stati/Fuso Orario/index.html"
+    },
+    {
+      "name": "Info Stato",
+      "link": "Site/Info_Paesi_Stati/Stati_Info/index.html"
+    },
+    {
+      "name": "Selettore Fuso Orario in Tempo Reale",
+      "link": "Site/Info_Paesi_Stati/Contatore_Tempo_Tempo_Reale_Fuso/index.html"
+    },
+    {
+      "name": "Planisfero",
+      "link": "Site/Info_Paesi_Stati/Planisfero/index.html"
+    }
   ]
 }

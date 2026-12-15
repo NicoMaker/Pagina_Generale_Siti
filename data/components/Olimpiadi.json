@@ -3,6 +3,9 @@
   "name": "Olimpiadi",
   "icon": "fa-medal",
   "projects": [
-    { "name": "Medagliere Milano Cortina 2026", "link": "https://nicomaker.github.io/MilanoCortina2026_Medals/" }
+    {
+      "name": "Medagliere Milano Cortina 2026",
+      "link": "https://nicomaker.github.io/MilanoCortina2026_Medals/"
+    }
   ]
 }

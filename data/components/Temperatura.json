@@ -3,7 +3,10 @@
   "name": "Temperatura",
   "icon": "fa-temperature-high",
   "projects": [
-    { "name": "Conversioni Temperatura", "link": "Site/Temperatura/Conversioni_Temp/index.html" },
+    {
+      "name": "Conversioni Temperatura",
+      "link": "Site/Temperatura/Conversioni_Temp/index.html"
+    },
     { "name": "Meteo", "link": "Site/Temperatura/Meteo/index.html" },
     { "name": "Thermolab", "link": "Site/Temperatura/Thermolab/index.html" }
   ]

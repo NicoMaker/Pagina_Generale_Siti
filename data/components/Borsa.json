@@ -4,11 +4,26 @@
   "icon": "fa-chart-line",
   "projects": [
     { "name": "Cambi Valute", "link": "Site/Borsa/Cambi Valute/index.html" },
-    { "name": "Valore Titoli di Borsa", "link": "Site/Borsa/Valore Titoli/Index.html" },
-    { "name": "Immunizzazione Finanziaria", "link": "Site/Borsa/Immunizzazione_Finanziaria/index.html" },
-    { "name": "Dashboard Titoli", "link": "Site/Borsa/Dashboard_Titoli/index.html" },
-    { "name": "Algoritmo di Taylor", "link": "Site/Borsa/Algoritmo_Taylor/index.html" },
-    { "name": "Finanza e Statistica", "link": "https://nicomaker.github.io/Finanza_e_Statistica/" },
+    {
+      "name": "Valore Titoli di Borsa",
+      "link": "Site/Borsa/Valore Titoli/Index.html"
+    },
+    {
+      "name": "Immunizzazione Finanziaria",
+      "link": "Site/Borsa/Immunizzazione_Finanziaria/index.html"
+    },
+    {
+      "name": "Dashboard Titoli",
+      "link": "Site/Borsa/Dashboard_Titoli/index.html"
+    },
+    {
+      "name": "Algoritmo di Taylor",
+      "link": "Site/Borsa/Algoritmo_Taylor/index.html"
+    },
+    {
+      "name": "Finanza e Statistica",
+      "link": "https://nicomaker.github.io/Finanza_e_Statistica/"
+    },
     { "name": "Borsa Live", "link": "Site/Borsa/BorsaLive/index.html" }
   ]
 }

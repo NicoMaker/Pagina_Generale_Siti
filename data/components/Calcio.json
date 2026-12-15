@@ -3,8 +3,14 @@
   "name": "Calcio",
   "icon": "fa-futbol",
   "projects": [
-    { "name": "Albo Classifica Serie A", "link": "https://tabelloneseriea.netlify.app/" },
+    {
+      "name": "Albo Classifica Serie A",
+      "link": "https://tabelloneseriea.netlify.app/"
+    },
     { "name": "Archivio Rose Milan", "link": "https://milannico.netlify.app/" },
-    { "name": "Albo Calendario Classifica e Giornate Serie A", "link": "https://risultatiseriea.netlify.app/" }
+    {
+      "name": "Albo Calendario Classifica e Giornate Serie A",
+      "link": "https://risultatiseriea.netlify.app/"
+    }
   ]
 }

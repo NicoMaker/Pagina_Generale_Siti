@@ -3,7 +3,13 @@
   "name": "Pasqua",
   "icon": "fa-egg",
   "projects": [
-    { "name": "Calcola la Data di Pasqua", "link": "Site/Pasqua/Pasqua/index.html" },
-    { "name": "Conto alla rovescia data di Pasqua", "link": "Site/Pasqua/Countdown_Pasqua/index.html" }
+    {
+      "name": "Calcola la Data di Pasqua",
+      "link": "Site/Pasqua/Pasqua/index.html"
+    },
+    {
+      "name": "Conto alla rovescia data di Pasqua",
+      "link": "Site/Pasqua/Countdown_Pasqua/index.html"
+    }
   ]
 }
