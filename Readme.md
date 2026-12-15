@@ -1,27 +1,54 @@
-### Pagina Generale Siti — versione moderna
+
+
+### Pagina Generale Siti — versione moderna (AGGIORNATA)
 
 ## Struttura del progetto
 
 ```
-index.html              pagina iniziale (contenitore di tutti i siti)
-data/categories.json    elenco di categorie e progetti (unico file da aggiornare)
-css/                    stili a componenti
-  tokens.css            colori, font e misure (tema chiaro e scuro)
-  base.css              reset, bottoni, utilità
+index.html                  pagina iniziale (contenitore di tutti i siti)
+data/
+  categories/               elenco categorie e progetti (un file per categoria)
+    index.json              indice delle categorie (key + file)
+    Animali.json
+    Olimpiadi.json
+    Animazioni.json
+    Motori.json
+    Astronomia.json
+    Bici.json
+    Borsa.json
+    Calendario.json
+    Calcio.json
+    Giochi.json
+    Info_Paesi_Stati.json
+    Matematica.json
+    Natale.json
+    Opzioni_Con_Le_Frasi.json
+    Pasqua.json
+    Password.json
+    Pokemon.json
+    Random.json
+    Salute.json
+    Storia.json
+    Temperatura.json
+    Mappe.json
+    Utilità.json
+css/                        stili a componenti
+  tokens.css                colori, font e misure (tema chiaro e scuro)
+  base.css                  reset, bottoni, utilità
   preloader.css  header.css  hero.css  catalog.css  contact.css  footer.css
-js/                     moduli JavaScript, uno per funzionalità
-  main.js               avvio
-  data.js               caricamento e ordinamento di categories.json
-  catalog.js            chip, griglia categorie, progetti, preferiti, recenti
-  search.js             ricerca globale e scorciatoie da tastiera
-  hero.js               statistiche, categorie più grandi
-  header.js             header, menu mobile, link attivo, torna su
-  theme.js              tema chiaro/scuro (segue il sistema)
-  preloader.js          preloader breve
-  storage.js            preferiti e recenti salvati nel browser
-  utils.js              funzioni condivise
-Icons/                  logo chiaro/scuro e avatar
-Site/                   tutti i siti (non modificati)
+js/                         moduli JavaScript, uno per funzionalità
+  main.js                   avvio
+  data.js                   caricamento e ordinamento di categories/index.json + un file per categoria
+  catalog.js                chip, griglia categorie, progetti, preferiti, recenti
+  search.js                 ricerca globale e scorciatoie da tastiera
+  hero.js                   statistiche, categorie più grandi
+  header.js                 header, menu mobile, link attivo, torna su
+  theme.js                  tema chiaro/scuro (segue il sistema)
+  preloader.js              preloader breve
+  storage.js                preferiti e recenti salvati nel browser
+  utils.js                  funzioni condivise
+Icons/                      logo chiaro/scuro e avatar
+Site/                       tutti i siti (non modificati)
 ```
 
 ## Funzionalità
@@ -38,10 +65,26 @@ Site/                   tutti i siti (non modificati)
 
 ## Aggiungere un progetto
 
-Apri `data/categories.json` e aggiungi `{ "name": "...", "link": "..." }` nella categoria giusta.
-Per una nuova categoria indica anche l'icona Font Awesome (es. `"icon": "fa-gamepad"`).
+1. Apri il file della categoria in `data/categories/` (es. `Giochi.json`).
+2. Aggiungi `{ "name": "...", "link": "..." }` nell'array `projects`.
+3. Se la categoria è nuova:
+   - crea `data/categories/NuovaCategoria.json` con `key`, `name`, `icon`, `projects`;
+   - aggiungi `{ "key": "NuovaCategoria", "file": "NuovaCategoria.json" }` in `data/categories/index.json`.
 
-> Nota: la pagina carica il JSON con `fetch`, quindi in locale va aperta con un server (es. Live Server di VS Code), non con doppio clic.
+> **Nota importante:** la pagina carica i JSON con `fetch`, quindi in locale va aperta con un server (es. Live Server di VS Code), non con doppio clic. **Non esiste più** `data/categories.json`: è stato sostituito dalla cartella `data/categories/`.
+
+---
+
+## Cosa è cambiato rispetto a prima
+
+| Prima | Ora |
+|---|---|
+| `data/categories.json` (unico file) | `data/categories/index.json` (indice) + un file per categoria |
+| `js/data.js` faceva 1 `fetch` | `js/data.js` fa 1 `fetch` per l'indice + 1 per categoria (in parallelo) |
+| Per aggiungere un progetto: apri `categories.json` | Per aggiungere un progetto: apri `data/categories/<Categoria>.json` |
+| Per aggiungere una categoria: aggiungi una voce in `categories.json` | Per aggiungere una categoria: crea `<Categoria>.json` + aggiungi voce in `index.json` |
+
+**`catalog.js`, `search.js`, `hero.js`, `header.js`, `theme.js`, `preloader.js`, `storage.js`, `utils.js` non cambiano.**
 
 ---
 
@@ -85,6 +128,8 @@ Il sito è stato progettato con un'interfaccia moderna e intuitiva, che permette
 - Cercare rapidamente categorie o progetti specifici
 - Visualizzare dettagli e accedere direttamente ai progetti
 - Contattare lo sviluppatore attraverso vari canali
+
+> **Nota tecnica:** i dati dei progetti sono organizzati in **un file JSON per ogni categoria** dentro `data/categories/`, con un indice `data/categories/index.json`. Questo rende più facile aggiungere o modificare una categoria senza toccare tutte le altre.
 
 ---
 
@@ -344,6 +389,8 @@ Il sito funziona correttamente sui principali browser:
 | La ricerca non mostra risultati | Termine di ricerca troppo specifico | Prova con termini più generici                   |
 | Menu mobile non si chiude       | Conflitto JavaScript                | Ricarica la pagina e riprova                     |
 | Immagini non caricate           | Problemi di cache o connessione     | Svuota la cache del browser o ricarica la pagina |
+| **Categorie vuote o progetti mancanti** | **File JSON di categoria mancante o non elencato in `index.json`** | **Controlla che il file esista in `data/categories/` e che sia elencato in `data/categories/index.json`** |
+| **Errore 404 su `categories.json`** | **Si sta ancora cercando il vecchio file unico** | **Aggiorna `js/data.js` per caricare `data/categories/index.json` + i file per categoria** |
 
 ### Ottimizzazione dell'Esperienza
 

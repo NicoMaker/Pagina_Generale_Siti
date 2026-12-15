@@ -1,0 +1,11 @@
+{
+  "key": "Calendario",
+  "name": "Calendario",
+  "icon": "fa-calendar-alt",
+  "projects": [
+    { "name": "Calcola Giorno della Settimana", "link": "Site/Calendario/Controllo_data/index.html" },
+    { "name": "Calendario", "link": "Site/Calendario/Calendario/index.html" },
+    { "name": "Calcolatore di Tempo", "link": "Site/Calendario/Calcolatore_di_tempo/index.html" },
+    { "name": "Differenza Tra due Date", "link": "Site/Calendario/Differenza_Tra_due_date/index.html" }
+  ]
+}

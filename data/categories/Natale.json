@@ -1,0 +1,11 @@
+{
+  "key": "Natale",
+  "name": "Natale",
+  "icon": "fa-gifts",
+  "projects": [
+    { "name": "Calendario dell'Avvento", "link": "Site/Natale/Advent-Calendar/index.html" },
+    { "name": "Conto alla rovescia data di Natale", "link": "Site/Natale/Countdown_Natale/index.html" },
+    { "name": "Conto Alla rovescia Anno Nuovo", "link": "Site/Natale/Countdown_anno_nuovo/index.html" },
+    { "name": "Advent of Code 2026", "link": "https://nicomaker.github.io/Advent_of_Code_2026/" }
+  ]
+}

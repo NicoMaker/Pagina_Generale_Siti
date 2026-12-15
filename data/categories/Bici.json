@@ -1,0 +1,8 @@
+{
+  "key": "Bici",
+  "name": "Bici",
+  "icon": "fa-bicycle",
+  "projects": [
+    { "name": "Giri In Bici", "link": "https://giri-in-bici.netlify.app/" }
+  ]
+}

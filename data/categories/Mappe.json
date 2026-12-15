@@ -1,0 +1,9 @@
+{
+  "key": "Mappe",
+  "name": "Mappe",
+  "icon": "fa-map",
+  "projects": [
+    { "name": "Distanza Città", "link": "Site/Maps/Distanza_Citta/index.html" },
+    { "name": "Diario dei Luoghi Visitati", "link": "Site/Maps/Diario_Dei_Luoghi_Visitati/index.html" }
+  ]
+}

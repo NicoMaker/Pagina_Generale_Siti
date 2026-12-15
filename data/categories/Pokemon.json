@@ -1,0 +1,8 @@
+{
+  "key": "Pokemon",
+  "name": "Pokemon",
+  "icon": "fa-dragon",
+  "projects": [
+    { "name": "Sito sui Pokemon", "link": "https://pokeapinico.netlify.app/" }
+  ]
+}

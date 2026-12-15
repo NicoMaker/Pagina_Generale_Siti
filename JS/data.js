@@ -1,9 +1,10 @@
 // ==========================================================
-// Caricamento e normalizzazione di data/categories.json
+// Caricamento e normalizzazione di data/categories/index.json
+// + un file JSON per ogni categoria: data/categories/<Cat>.json
 // ==========================================================
 import { hueFrom, normalize } from "./utils.js";
 
-const DATA_URL = "data/categories.json";
+const BASE = "data/categories";
 
 /**
  * Restituisce:
@@ -12,16 +13,28 @@ const DATA_URL = "data/categories.json";
  *  - byId:       Map id -> progetto
  */
 export async function loadCatalog() {
-  const response = await fetch(DATA_URL, { cache: "no-cache" });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const json = await response.json();
-  const raw = json.categories || {};
+  // 1) indice delle categorie
+  const indexRes = await fetch(`${BASE}/index.json`, { cache: "no-cache" });
+  if (!indexRes.ok) throw new Error(`HTTP ${indexRes.status}`);
+  const index = await indexRes.json();
+  const catList = index.categories || []; // [{ key, file }]
 
   const collator = new Intl.Collator("it", { sensitivity: "base" });
 
-  const categories = Object.entries(raw)
-    .map(([key, cat]) => {
-      const name = key.replace(/_/g, " ");
+  // 2) carica in parallelo il file di ogni categoria
+  const loaded = await Promise.all(
+    catList.map(async ({ key, file }) => {
+      const res = await fetch(`${BASE}/${file}`, { cache: "no-cache" });
+      if (!res.ok) throw new Error(`HTTP ${res.status} su ${file}`);
+      const cat = await res.json();
+      return { key: cat.key || key, cat };
+    })
+  );
+
+  // 3) normalizza (stessa logica di prima)
+  const categories = loaded
+    .map(({ key, cat }) => {
+      const name = (cat.name || key).replace(/_/g, " ");
       const icon = cat.icon || "fa-folder";
       const hue = hueFrom(key);
 
@@ -31,7 +44,6 @@ export async function loadCatalog() {
           name: p.name,
           link: p.link,
           external: /^https?:\/\//i.test(p.link),
-          // cartella reale dentro Site, es. "Site/Giochi" (vuota se esterno)
           folder: p.link.startsWith("Site/")
             ? p.link.split("/").slice(0, 2).join("/")
             : "",

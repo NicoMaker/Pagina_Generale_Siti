@@ -1,0 +1,8 @@
+{
+  "key": "Storia",
+  "name": "Storia",
+  "icon": "fa-landmark",
+  "projects": [
+    { "name": "Antico Egitto", "link": "Site/History/Antico_Egitto/index.html" }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "key": "Astronomia",
+  "name": "Astronomia",
+  "icon": "fa-meteor",
+  "projects": [
+    { "name": "Fasi Lunari", "link": "Site/Astronomia/Fasi_Lunari/index.html" },
+    { "name": "Calcolo Segno Zodiacale", "link": "Site/Astronomia/Segno_Zodiacale/index.html" },
+    { "name": "Sistema Solare", "link": "Site/Astronomia/Sistema_Solare/index.html" }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "key": "Opzioni_Con_Le_Frasi",
+  "name": "Opzioni Con Le Frasi",
+  "icon": "fa-font",
+  "projects": [
+    { "name": "Criptazione con Alfabeto Opposto", "link": "Site/Opzioni_Con_Le_Frasi/Criptazione Alfabeto Contrario/index.html" },
+    { "name": "Cifrario di Cesare", "link": "Site/Opzioni_Con_Le_Frasi/Criptazione_Cesare/index.html" },
+    { "name": "Invertitore di Parole", "link": "Site/Opzioni_Con_Le_Frasi/Invertitore_di_Parole/index.html" },
+    { "name": "Generatore di Anagrammi", "link": "Site/Opzioni_Con_Le_Frasi/Generatore_di_Anagrammi/index.html" },
+    { "name": "Parole Specchio", "link": "Site/Opzioni_Con_Le_Frasi/Parole_Specchio/index.html" },
+    { "name": "TextTools", "link": "Site/Opzioni_Con_Le_Frasi/TextTools/index.html" },
+    { "name": "Palindromo", "link": "Site/Opzioni_Con_Le_Frasi/Palindromo/index.html" },
+    { "name": "Convertitore testo HTML", "link": "Site/Opzioni_Con_Le_Frasi/Convertitore_testo_HTML/index.html" }
+  ]
+}

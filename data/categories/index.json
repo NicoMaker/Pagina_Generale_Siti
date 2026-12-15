@@ -1,0 +1,27 @@
+{
+  "categories": [
+    { "key": "Animali", "file": "Animali.json" },
+    { "key": "Olimpiadi", "file": "Olimpiadi.json" },
+    { "key": "Animazioni", "file": "Animazioni.json" },
+    { "key": "Motori", "file": "Motori.json" },
+    { "key": "Astronomia", "file": "Astronomia.json" },
+    { "key": "Bici", "file": "Bici.json" },
+    { "key": "Borsa", "file": "Borsa.json" },
+    { "key": "Calendario", "file": "Calendario.json" },
+    { "key": "Calcio", "file": "Calcio.json" },
+    { "key": "Giochi", "file": "Giochi.json" },
+    { "key": "Info_Paesi_Stati", "file": "Info_Paesi_Stati.json" },
+    { "key": "Matematica", "file": "Matematica.json" },
+    { "key": "Natale", "file": "Natale.json" },
+    { "key": "Opzioni_Con_Le_Frasi", "file": "Opzioni_Con_Le_Frasi.json" },
+    { "key": "Pasqua", "file": "Pasqua.json" },
+    { "key": "Password", "file": "Password.json" },
+    { "key": "Pokemon", "file": "Pokemon.json" },
+    { "key": "Random", "file": "Random.json" },
+    { "key": "Salute", "file": "Salute.json" },
+    { "key": "Storia", "file": "Storia.json" },
+    { "key": "Temperatura", "file": "Temperatura.json" },
+    { "key": "Mappe", "file": "Mappe.json" },
+    { "key": "Utilità", "file": "Utilità.json" }
+  ]
+}

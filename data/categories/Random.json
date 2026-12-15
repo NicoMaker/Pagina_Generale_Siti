@@ -1,0 +1,20 @@
+{
+  "key": "Random",
+  "name": "Random",
+  "icon": "fa-random",
+  "projects": [
+    { "name": "Lancio dei Dadi", "link": "Site/Random/Lancio_Dadi/index.html" },
+    { "name": "Lancio dei Dadi con n facce Grafico", "link": "Site/Random/Lancio Dadi N facce/index.html" },
+    { "name": "Lancio dei Dadi con n facce Normale", "link": "Site/Random/Lancio_dei_dadi_N/index.html" },
+    { "name": "Estrazione Lettera Casuale", "link": "Site/Random/Lettera_Casuale/index.html" },
+    { "name": "Estrazione Numeri Casuali tra un intervallo", "link": "Site/Random/Numeri_Casuali/index.html" },
+    { "name": "Lancio N Monete", "link": "Site/Random/Lancio Monete/index.html" },
+    { "name": "Generatore di Carte (Scala 40 o Briscola)", "link": "Site/Random/Generatore_di_Carte/index.html" },
+    { "name": "Genera Nomi Casuali", "link": "Site/Random/Nomi Casuali/index.html" },
+    { "name": "Coach Life Generator", "link": "Site/Random/Coach_Life_Generator/index.html" },
+    { "name": "Generatore Colore Casuale", "link": "Site/Random/Colore_Casuale/index.html" },
+    { "name": "Estrattore Regione Casuale", "link": "Site/Random/Estrai_Regione/index.html" },
+    { "name": "Generazione Attività", "link": "Site/Random/Generazione_Attività/index.html" },
+    { "name": "Generatore di Palette di Colori", "link": "Site/Random/Generatore_Palette/index.html" }
+  ]
+}
