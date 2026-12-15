@@ -8,6 +8,7 @@
 - **[Calcolo righe di codice](Calcolo_righe_di_codice)**
 - **[Convertitore Colori](Convertitore_di_colori)**
 - **[Conversioni unità di misura](Convertitore_unità_di_Misura)**
+- **[convertitore file e pdf](convertitore-file-e-pdf)**
 - **[Cronometro timer](Cronometro_timer)**
 - **[Gestione Auto](Gestione_Auto)**
 - **[Gestione Budget](Gestione-budget)
