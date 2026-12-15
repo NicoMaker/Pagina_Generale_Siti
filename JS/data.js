@@ -1,10 +1,11 @@
 // ==========================================================
-// Caricamento e normalizzazione di data/categories/index.json
-// + un file JSON per ogni categoria: data/categories/<Cat>.json
+// Caricamento e normalizzazione di data/index.json
+// + un file JSON per ogni categoria: data/components/<Cat>.json
 // ==========================================================
 import { hueFrom, normalize } from "./utils.js";
 
-const BASE = "data/categories";
+const INDEX_URL = "data/index.json";
+const COMPONENTS = "data/components";
 
 /**
  * Restituisce:
@@ -14,7 +15,7 @@ const BASE = "data/categories";
  */
 export async function loadCatalog() {
   // 1) indice delle categorie
-  const indexRes = await fetch(`${BASE}/index.json`, { cache: "no-cache" });
+  const indexRes = await fetch(INDEX_URL, { cache: "no-cache" });
   if (!indexRes.ok) throw new Error(`HTTP ${indexRes.status}`);
   const index = await indexRes.json();
   const catList = index.categories || []; // [{ key, file }]
@@ -24,7 +25,7 @@ export async function loadCatalog() {
   // 2) carica in parallelo il file di ogni categoria
   const loaded = await Promise.all(
     catList.map(async ({ key, file }) => {
-      const res = await fetch(`${BASE}/${file}`, { cache: "no-cache" });
+      const res = await fetch(`${COMPONENTS}/${file}`, { cache: "no-cache" });
       if (!res.ok) throw new Error(`HTTP ${res.status} su ${file}`);
       const cat = await res.json();
       return { key: cat.key || key, cat };

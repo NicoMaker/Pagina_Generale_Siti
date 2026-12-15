@@ -22,6 +22,6 @@
     { "key": "Storia", "file": "Storia.json" },
     { "key": "Temperatura", "file": "Temperatura.json" },
     { "key": "Mappe", "file": "Mappe.json" },
-    { "key": "Utilità", "file": "Utilità.json" }
+    { "key": "Utilità", "file": "Utilita.json" }
   ]
 }
