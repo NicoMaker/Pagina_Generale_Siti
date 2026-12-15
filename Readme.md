@@ -1,4 +1,4 @@
-# Pagina Generale Siti — versione moderna (AGGIORNATA)
+# Pagina Generale Siti 
 
 ## Struttura del progetto
 
