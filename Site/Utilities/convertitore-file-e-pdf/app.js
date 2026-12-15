@@ -233,14 +233,12 @@
         const k = Math.min((pw - 2 * m) / iw, (ph - 2 * m) / ih);
         const w = iw * k,
           h = ih * k;
-        doc
-          .addPage([pw, ph])
-          .drawImage(emb, {
-            x: (pw - w) / 2,
-            y: (ph - h) / 2,
-            width: w,
-            height: h,
-          });
+        doc.addPage([pw, ph]).drawImage(emb, {
+          x: (pw - w) / 2,
+          y: (ph - h) / 2,
+          width: w,
+          height: h,
+        });
       } else {
         const w = iw * 0.75,
           h = ih * 0.75;
