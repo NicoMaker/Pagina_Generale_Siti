@@ -1,139 +1,201 @@
 <!doctype html>
 <html lang="it">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Convertitore di file e PDF</title>
-  <meta name="description" content="Converti immagini, PDF e testi e riduci il peso dei PDF direttamente nel browser.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%232563eb'/><path d='M30 55h40M55 35l20 20-20 20' stroke='white' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header class="top">
-    <h1>Convertitore di<span>file e PDF</span></h1>
-    <p>Converti immagini, PDF e testi e riduci il peso dei PDF. Tutto avviene nel tuo browser: i file non vengono mai caricati online.</p>
-  </header>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Convertitore di file e PDF</title>
+    <meta
+      name="description"
+      content="Converti immagini, PDF e testi e riduci il peso dei PDF direttamente nel browser."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%232563eb'/><path d='M30 55h40M55 35l20 20-20 20' stroke='white' stroke-width='10' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <h1>Convertitore di<span>file e PDF</span></h1>
+      <p>
+        Converti immagini, PDF e testi e riduci il peso dei PDF. Tutto avviene
+        nel tuo browser: i file non vengono mai caricati online.
+      </p>
+    </header>
 
-  <main>
-    <div class="tabs" role="tablist" aria-label="Modalità">
-      <button class="tab" role="tab" data-mode="convert" aria-selected="true">Converti</button>
-      <button class="tab" role="tab" data-mode="reduce" aria-selected="false">Riduci PDF</button>
-    </div>
+    <main>
+      <div class="tabs" role="tablist" aria-label="Modalità">
+        <button class="tab" role="tab" data-mode="convert" aria-selected="true">
+          Converti
+        </button>
+        <button class="tab" role="tab" data-mode="reduce" aria-selected="false">
+          Riduci PDF
+        </button>
+      </div>
 
-    <label class="drop" id="drop" for="fileInput">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
-      <strong>Trascina qui i file</strong>
-      <span>oppure <u>scegli dal dispositivo</u> (puoi anche incollare con Ctrl+V)</span>
-      <small id="acceptHint">Immagini (PNG, JPG, WebP, GIF, BMP, SVG), PDF, file di testo</small>
-    </label>
-    <input type="file" id="fileInput" multiple hidden>
+      <label class="drop" id="drop" for="fileInput">
+        <svg
+          width="40"
+          height="40"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 16V4" />
+          <path d="m7 9 5-5 5 5" />
+          <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+        </svg>
+        <strong>Trascina qui i file</strong>
+        <span
+          >oppure <u>scegli dal dispositivo</u> (puoi anche incollare con
+          Ctrl+V)</span
+        >
+        <small id="acceptHint"
+          >Immagini (PNG, JPG, WebP, GIF, BMP, SVG), PDF, file di testo</small
+        >
+      </label>
+      <input type="file" id="fileInput" multiple hidden />
 
-    <section class="card" id="listSection" hidden>
-      <div class="card-head">
-        <h2>File <span class="pill" id="count">0</span></h2>
-        <button class="link" id="clearBtn" type="button">Svuota elenco</button>
-      </div>
-      <ul class="list" id="list"></ul>
-    </section>
-
-    <!-- Opzioni: Converti -->
-    <section class="card" id="cardConvert">
-      <h2>Opzioni di conversione</h2>
-      <div class="row">
-        <label for="target">Converti in</label>
-        <select id="target">
-          <option value="png">PNG (immagine)</option>
-          <option value="jpg">JPG (immagine)</option>
-          <option value="webp">WebP (immagine)</option>
-          <option value="pdf">PDF</option>
-          <option value="txt">TXT (testo estratto da PDF)</option>
-        </select>
-      </div>
-      <div class="row" id="rowQuality" hidden>
-        <label for="quality">Qualità <b id="qualityVal">90</b>%</label>
-        <input type="range" id="quality" min="10" max="100" value="90">
-      </div>
-      <div class="row" id="rowDpi" hidden>
-        <label for="dpi">Risoluzione PDF → immagine</label>
-        <select id="dpi">
-          <option value="72">72 DPI (bassa)</option>
-          <option value="96">96 DPI</option>
-          <option value="150" selected>150 DPI (consigliata)</option>
-          <option value="200">200 DPI</option>
-          <option value="300">300 DPI (alta)</option>
-        </select>
-      </div>
-      <div class="row" id="rowPage" hidden>
-        <label for="pageSize">Formato pagina (immagini → PDF)</label>
-        <select id="pageSize">
-          <option value="image">Come l'immagine</option>
-          <option value="a4">A4 (immagine adattata)</option>
-        </select>
-      </div>
-      <div class="row check" id="rowMerge" hidden>
-        <input type="checkbox" id="merge" checked>
-        <label for="merge">Unisci tutte le immagini in un unico PDF</label>
-      </div>
-      <p class="hint" id="hint"></p>
-    </section>
-
-    <!-- Opzioni: Riduci PDF -->
-    <section class="card" id="cardReduce" hidden>
-      <h2>Opzioni di riduzione</h2>
-      <div class="row">
-        <span class="lbl">Metodo</span>
-        <div class="radios">
-          <label><input type="radio" name="method" value="raster" checked> <span><b>Rasterizza</b> – riduzione massima, il testo non sarà più selezionabile</span></label>
-          <label><input type="radio" name="method" value="optimize"> <span><b>Ottimizza</b> – mantiene testo e struttura, riduzione limitata</span></label>
+      <section class="card" id="listSection" hidden>
+        <div class="card-head">
+          <h2>File <span class="pill" id="count">0</span></h2>
+          <button class="link" id="clearBtn" type="button">
+            Svuota elenco
+          </button>
         </div>
-      </div>
-      <div class="row" id="rowPreset">
-        <label for="preset">Livello</label>
-        <select id="preset">
-          <option value="light">Leggera (alta qualità)</option>
-          <option value="medium" selected>Media (consigliata)</option>
-          <option value="strong">Forte (file più piccolo)</option>
-          <option value="custom">Personalizzata</option>
-        </select>
-      </div>
-      <div class="row" id="rowRDpi">
-        <label for="rdpi">Risoluzione pagine <b id="rdpiVal">110</b> DPI</label>
-        <input type="range" id="rdpi" min="50" max="200" step="5" value="110">
-      </div>
-      <div class="row" id="rowRQual">
-        <label for="rquality">Qualità JPEG <b id="rqualityVal">60</b>%</label>
-        <input type="range" id="rquality" min="10" max="95" value="60">
-      </div>
-      <p class="hint" id="hintReduce"></p>
-    </section>
+        <ul class="list" id="list"></ul>
+      </section>
 
-    <button class="primary" id="runBtn" type="button" disabled>Converti</button>
+      <!-- Opzioni: Converti -->
+      <section class="card" id="cardConvert">
+        <h2>Opzioni di conversione</h2>
+        <div class="row">
+          <label for="target">Converti in</label>
+          <select id="target">
+            <option value="png">PNG (immagine)</option>
+            <option value="jpg">JPG (immagine)</option>
+            <option value="webp">WebP (immagine)</option>
+            <option value="pdf">PDF</option>
+            <option value="txt">TXT (testo estratto da PDF)</option>
+          </select>
+        </div>
+        <div class="row" id="rowQuality" hidden>
+          <label for="quality">Qualità <b id="qualityVal">90</b>%</label>
+          <input type="range" id="quality" min="10" max="100" value="90" />
+        </div>
+        <div class="row" id="rowDpi" hidden>
+          <label for="dpi">Risoluzione PDF → immagine</label>
+          <select id="dpi">
+            <option value="72">72 DPI (bassa)</option>
+            <option value="96">96 DPI</option>
+            <option value="150" selected>150 DPI (consigliata)</option>
+            <option value="200">200 DPI</option>
+            <option value="300">300 DPI (alta)</option>
+          </select>
+        </div>
+        <div class="row" id="rowPage" hidden>
+          <label for="pageSize">Formato pagina (immagini → PDF)</label>
+          <select id="pageSize">
+            <option value="image">Come l'immagine</option>
+            <option value="a4">A4 (immagine adattata)</option>
+          </select>
+        </div>
+        <div class="row check" id="rowMerge" hidden>
+          <input type="checkbox" id="merge" checked />
+          <label for="merge">Unisci tutte le immagini in un unico PDF</label>
+        </div>
+        <p class="hint" id="hint"></p>
+      </section>
 
-    <div class="progress" id="progressWrap" hidden>
-      <div class="track"><div class="bar" id="bar"></div></div>
-      <span id="progressLabel"></span>
-    </div>
+      <!-- Opzioni: Riduci PDF -->
+      <section class="card" id="cardReduce" hidden>
+        <h2>Opzioni di riduzione</h2>
+        <div class="row">
+          <span class="lbl">Metodo</span>
+          <div class="radios">
+            <label
+              ><input type="radio" name="method" value="raster" checked />
+              <span
+                ><b>Rasterizza</b> – riduzione massima, il testo non sarà più
+                selezionabile</span
+              ></label
+            >
+            <label
+              ><input type="radio" name="method" value="optimize" />
+              <span
+                ><b>Ottimizza</b> – mantiene testo e struttura, riduzione
+                limitata</span
+              ></label
+            >
+          </div>
+        </div>
+        <div class="row" id="rowPreset">
+          <label for="preset">Livello</label>
+          <select id="preset">
+            <option value="light">Leggera (alta qualità)</option>
+            <option value="medium" selected>Media (consigliata)</option>
+            <option value="strong">Forte (file più piccolo)</option>
+            <option value="custom">Personalizzata</option>
+          </select>
+        </div>
+        <div class="row" id="rowRDpi">
+          <label for="rdpi"
+            >Risoluzione pagine <b id="rdpiVal">110</b> DPI</label
+          >
+          <input
+            type="range"
+            id="rdpi"
+            min="50"
+            max="200"
+            step="5"
+            value="110"
+          />
+        </div>
+        <div class="row" id="rowRQual">
+          <label for="rquality">Qualità JPEG <b id="rqualityVal">60</b>%</label>
+          <input type="range" id="rquality" min="10" max="95" value="60" />
+        </div>
+        <p class="hint" id="hintReduce"></p>
+      </section>
 
-    <section class="card" id="resultsSection" hidden>
-      <div class="card-head">
-        <h2>Risultati</h2>
-        <button class="secondary" id="zipAllBtn" type="button" hidden>Scarica tutto (ZIP)</button>
+      <button class="primary" id="runBtn" type="button" disabled>
+        Converti
+      </button>
+
+      <div class="progress" id="progressWrap" hidden>
+        <div class="track"><div class="bar" id="bar"></div></div>
+        <span id="progressLabel"></span>
       </div>
-      <div class="row check">
-        <input type="checkbox" id="alwaysZip">
-        <label for="alwaysZip">Scarica sempre come ZIP compresso (anche il singolo file)</label>
-      </div>
-      <ul class="results" id="results"></ul>
-    </section>
-  </main>
 
-  <footer>
-    Funziona anche offline · pdf.js, pdf-lib e JSZip inclusi nella cartella <code>lib</code>
-  </footer>
+      <section class="card" id="resultsSection" hidden>
+        <div class="card-head">
+          <h2>Risultati</h2>
+          <button class="secondary" id="zipAllBtn" type="button" hidden>
+            Scarica tutto (ZIP)
+          </button>
+        </div>
+        <div class="row check">
+          <input type="checkbox" id="alwaysZip" />
+          <label for="alwaysZip"
+            >Scarica sempre come ZIP compresso (anche il singolo file)</label
+          >
+        </div>
+        <ul class="results" id="results"></ul>
+      </section>
+    </main>
 
-  <script src="lib/pdf.min.js"></script>
-  <script src="lib/pdf-lib.min.js"></script>
-  <script src="lib/jszip.min.js"></script>
-  <script src="app.js"></script>
-</body>
+    <footer>
+      Funziona anche offline · pdf.js, pdf-lib e JSZip inclusi nella cartella
+      <code>lib</code>
+    </footer>
+
+    <script src="lib/pdf.min.js"></script>
+    <script src="lib/pdf-lib.min.js"></script>
+    <script src="lib/jszip.min.js"></script>
+    <script src="app.js"></script>
+  </body>
 </html>
