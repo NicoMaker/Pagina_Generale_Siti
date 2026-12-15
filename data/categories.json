@@ -430,6 +430,10 @@
         {
           "name": "Conto Alla rovescia Anno Nuovo",
           "link": "Site/Natale/Countdown_anno_nuovo/index.html"
+        },
+        {
+          "name":"Advent of Code 2026",
+          "link":"https://nicomaker.github.io/Advent_of_Code_2026/"
         }
       ]
     },
