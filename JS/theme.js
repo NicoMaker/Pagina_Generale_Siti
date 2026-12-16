@@ -6,11 +6,6 @@ const root = document.documentElement;
 
 function apply(theme) {
   root.dataset.theme = theme;
-  const favicon = document.getElementById("theme-favicon");
-  if (favicon) {
-    favicon.href =
-      theme === "dark" ? "Icons/Logo_chiaro.jpg" : "Icons/Logo Scuro.jpg";
-  }
   document.querySelectorAll("[data-theme-icon]").forEach((icon) => {
     icon.className = theme === "dark" ? "fas fa-sun" : "fas fa-moon";
   });
