@@ -19,25 +19,62 @@ export function initHeader() {
 
   toTop.addEventListener("click", () => window.scrollTo({ top: 0 }));
 
-  // Menu mobile
+  // Menu mobile: il pannello scende dall'alto e risale quando si chiude.
+  // "hidden" si toglie prima dell'apertura e si rimette solo a fine
+  // animazione, così anche la chiusura si vede.
+  const panel = menu.querySelector(".mobile-menu__panel");
+  const isOpen = () => menu.classList.contains("is-open");
+  let hideTimer;
+
   const openMenu = () => {
+    clearTimeout(hideTimer);
     menu.hidden = false;
+    void menu.offsetWidth; // fa partire la transizione dal punto iniziale
+    menu.classList.add("is-open");
     document.body.classList.add("is-locked");
     menuToggle.setAttribute("aria-expanded", "true");
-    menu.querySelector(".mobile-menu__link")?.focus();
+    menuToggle.setAttribute("aria-label", "Chiudi menu");
+    menu.querySelector(".mobile-menu__link")?.focus({ preventScroll: true });
   };
-  const closeMenu = () => {
-    menu.hidden = true;
+  const closeMenu = ({ instant = false, returnFocus = false } = {}) => {
+    if (!isOpen()) return;
+    menu.classList.remove("is-open");
     document.body.classList.remove("is-locked");
     menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Apri menu");
+    if (returnFocus) menuToggle.focus({ preventScroll: true });
+    clearTimeout(hideTimer);
+    const hide = () => {
+      if (!isOpen()) menu.hidden = true;
+    };
+    if (instant) return hide();
+    // a fine corsa del pannello (con una rete di sicurezza)
+    const onEnd = (e) => {
+      if (e.target !== panel || e.propertyName !== "transform") return;
+      panel.removeEventListener("transitionend", onEnd);
+      clearTimeout(hideTimer);
+      hide();
+    };
+    panel.addEventListener("transitionend", onEnd);
+    hideTimer = setTimeout(() => {
+      panel.removeEventListener("transitionend", onEnd);
+      hide();
+    }, 800);
   };
-  menuToggle.addEventListener("click", openMenu);
+
+  menuToggle.addEventListener("click", () =>
+    isOpen() ? closeMenu() : openMenu(),
+  );
   menu
     .querySelectorAll("[data-close-menu], .mobile-menu__link")
-    .forEach((el) => el.addEventListener("click", closeMenu));
+    .forEach((el) => el.addEventListener("click", () => closeMenu()));
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !menu.hidden) closeMenu();
+    if (e.key === "Escape" && isOpen()) closeMenu({ returnFocus: true });
   });
+  // passando al layout desktop il menu mobile non deve restare aperto
+  window
+    .matchMedia("(min-width: 901px)")
+    .addEventListener("change", (e) => e.matches && closeMenu({ instant: true }));
   // Link attivo in base alla sezione visibile
   const links = document.querySelectorAll("[data-section]");
   const setActive = (id) => {
