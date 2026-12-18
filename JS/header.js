@@ -74,7 +74,10 @@ export function initHeader() {
   // passando al layout desktop il menu mobile non deve restare aperto
   window
     .matchMedia("(min-width: 901px)")
-    .addEventListener("change", (e) => e.matches && closeMenu({ instant: true }));
+    .addEventListener(
+      "change",
+      (e) => e.matches && closeMenu({ instant: true }),
+    );
   // Link attivo in base alla sezione visibile
   const links = document.querySelectorAll("[data-section]");
   const setActive = (id) => {
