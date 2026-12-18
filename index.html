@@ -309,11 +309,25 @@
                   <span>Seleziona tutto</span>
                 </button>
               </div>
+              <label class="top-find" for="topFilter">
+                <i class="fas fa-filter"></i>
+                <input
+                  type="search"
+                  id="topFilter"
+                  placeholder="Trova una categoria… es. giochi"
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Trova una categoria"
+                />
+              </label>
               <ol
                 class="top-list"
                 id="topCategories"
                 aria-label="Scegli una o più categorie"
               ></ol>
+              <p class="top-none" id="topNone" hidden>
+                Nessuna categoria con questo nome.
+              </p>
               <div class="panel-top__foot">
                 <span class="pick-info" id="pickInfo" aria-live="polite"
                   >Nessuna selezione: vedi tutte</span

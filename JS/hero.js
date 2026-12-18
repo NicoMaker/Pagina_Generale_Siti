@@ -3,7 +3,7 @@
 // La selezione è la stessa del catalogo: cambiarla qui la cambia
 // sotto (e viceversa), perché entrambi leggono lo stesso stato.
 // ==========================================================
-import { animateNumber, escapeHtml } from "./utils.js";
+import { animateNumber, escapeHtml, normalize } from "./utils.js";
 
 export function initHero({ categories, projects }, catalog) {
   const internal = projects.filter((p) => !p.external).length;
@@ -50,6 +50,44 @@ export function initHero({ categories, projects }, catalog) {
       .querySelectorAll("[data-w]")
       .forEach((bar) => (bar.style.width = bar.dataset.w)),
   );
+
+  // ---------- Trova una categoria: filtra la lista, Invio sceglie la prima ----------
+  const topFilter = document.getElementById("topFilter");
+  const topNone = document.getElementById("topNone");
+  const nameOf = new Map(categories.map((c) => [c.key, normalize(c.name)]));
+  const rows = () => [...list.querySelectorAll("li")];
+
+  function filterList() {
+    const q = normalize(topFilter.value.trim());
+    let found = 0;
+    rows().forEach((li) => {
+      const key = li.querySelector("[data-top]").dataset.top;
+      li.hidden = q !== "" && !nameOf.get(key).includes(q);
+      if (!li.hidden) found++;
+    });
+    topNone.hidden = q === "" || found > 0;
+    list.scrollTop = 0;
+  }
+  const firstVisible = () =>
+    list.querySelector("li:not([hidden]) [data-top]") || null;
+
+  topFilter.addEventListener("input", filterList);
+  topFilter.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      topFilter.value = "";
+      filterList();
+    } else if (e.key === "Enter") {
+      const first = firstVisible();
+      if (!first || !topFilter.value.trim()) return;
+      e.preventDefault();
+      topFilter.value = "";
+      filterList();
+      catalog.toggleCategory(first.dataset.top);
+    } else if (e.key === "ArrowDown") {
+      e.preventDefault();
+      firstVisible()?.focus();
+    }
+  });
 
   // Aggiorna lista, bottone "Seleziona tutto" e riepilogo in base alla selezione
   function sync({ cats }) {

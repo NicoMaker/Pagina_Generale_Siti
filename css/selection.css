@@ -46,10 +46,61 @@
   color: #fff;
 }
 
-/* Riga categoria: icona + nome + conteggio, barra sotto */
+/* Trova una categoria (dentro il pannello della home) */
+.top-find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 42px;
+  margin: 0 0 8px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  cursor: text;
+  transition:
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+.top-find:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+.top-find i {
+  color: var(--muted);
+  font-size: 14px;
+}
+.top-find input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14.5px;
+}
+.top-list li[hidden],
+.top-none[hidden] {
+  display: none;
+}
+.top-none {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* Riga categoria: icona + nome + conteggio, barra sotto
+   (righe più compatte: meno vuoto tra una categoria e l'altra) */
+.top-list {
+  gap: 2px;
+}
 .top-list button {
   grid-template-columns: 24px 1fr auto;
-  padding: 8px 10px;
+  gap: 6px 10px;
+  padding: 6px 10px;
   border: 1px solid transparent;
   border-radius: 12px;
   cursor: pointer;

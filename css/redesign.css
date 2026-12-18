@@ -177,6 +177,23 @@ p {
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   gap: clamp(32px, 6vw, 80px);
 }
+/* PC: il pannello a destra è alto e non deve spingere giù la colonna di
+   sinistra. Entrambe partono dall'alto, vicino al logo, con meno vuoto. */
+@media (min-width: 901px) {
+  .hero {
+    padding-top: clamp(28px, 3.5vw, 52px);
+    padding-bottom: clamp(40px, 5vw, 72px);
+  }
+  .hero__grid {
+    align-items: start;
+  }
+  .hero__id {
+    margin-bottom: 20px;
+  }
+  .hero__lead {
+    margin: 18px 0 24px;
+  }
+}
 .hero__id {
   gap: 12px;
   padding: 6px 18px 6px 6px;
@@ -253,7 +270,7 @@ p {
   padding: clamp(14px, 2vw, 20px);
 }
 .top-list {
-  max-height: min(330px, 46vh);
+  max-height: min(300px, 40vh);
 }
 
 /* ---------- Catalogo ---------- */
