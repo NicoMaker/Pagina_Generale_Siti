@@ -119,12 +119,11 @@
   display: none;
 }
 
-/* Menu mobile: il pannello scende dall'alto, da sotto l'header
-   (stessa curva dell'intro: 0.76, 0, 0.24, 1) */
+/* Menu mobile */
 .mobile-menu {
   position: fixed;
   inset: 0;
-  z-index: 70; /* sotto l'header (80): il pulsante resta sempre visibile */
+  z-index: 150;
 }
 .mobile-menu[hidden] {
   display: none;
@@ -133,55 +132,31 @@
   position: absolute;
   inset: 0;
   background: rgba(0, 0, 0, 0.45);
-  opacity: 0;
-  transition: opacity 0.45s var(--ease);
-}
-.mobile-menu.is-open .mobile-menu__backdrop {
-  opacity: 1;
+  animation: fade 0.2s var(--ease);
 }
 .mobile-menu__panel {
   position: absolute;
-  top: calc(var(--header-h) + 20px);
-  left: 0;
+  top: 0;
   right: 0;
-  width: min(var(--container), 100% - 20px);
-  max-height: calc(100dvh - var(--header-h) - 30px);
-  margin-inline: auto;
-  overflow-y: auto;
+  bottom: 0;
+  width: min(360px, 88vw);
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 8px 20px 20px;
+  gap: 28px;
+  padding: 18px 20px 24px;
   background: var(--bg-elev);
-  border: 1px solid var(--line);
-  border-radius: 24px;
-  box-shadow: var(--shadow-m);
-  /* parte sopra lo schermo e arriva verso il basso */
-  transform: translateY(calc(-100% - var(--header-h) - 40px));
-  transition: transform 0.6s cubic-bezier(0.76, 0, 0.24, 1);
+  border-left: 1px solid var(--line);
+  animation: slide-in 0.28s var(--ease);
 }
-.mobile-menu.is-open .mobile-menu__panel {
-  transform: none;
-}
-/* filo luminoso che si accende sul bordo basso quando il pannello arriva */
-.mobile-menu__panel::after {
-  content: "";
-  position: absolute;
-  inset: auto 24px 0;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.6s 0.35s var(--ease);
-}
-.mobile-menu.is-open .mobile-menu__panel::after {
-  transform: scaleX(1);
+.mobile-menu__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 .mobile-menu__nav {
   display: flex;
   flex-direction: column;
-  counter-reset: menu;
+  flex: 1;
 }
 .mobile-menu__link {
   display: flex;
@@ -193,97 +168,20 @@
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  counter-increment: menu;
-  transition: color var(--dur) var(--ease);
-}
-.mobile-menu__link::before {
-  content: "0" counter(menu);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--muted);
-}
-.mobile-menu__link:hover {
-  color: var(--accent);
 }
 .mobile-menu__link.is-active {
   color: var(--accent);
 }
-/* le voci arrivano una dopo l'altra, dall'alto verso il basso */
-.mobile-menu__link,
-.theme-switch {
-  opacity: 0;
-  transform: translateY(-18px);
-  transition:
-    opacity 0.4s var(--ease),
-    transform 0.5s var(--ease),
-    color var(--dur) var(--ease);
-}
-.mobile-menu.is-open .mobile-menu__link,
-.mobile-menu.is-open .theme-switch {
-  opacity: 1;
-  transform: none;
-  transition-delay: calc(0.22s + var(--i, 0) * 0.08s);
-}
-.mobile-menu__link:nth-child(1) {
-  --i: 0;
-}
-.mobile-menu__link:nth-child(2) {
-  --i: 1;
-}
-.mobile-menu__link:nth-child(3) {
-  --i: 2;
-}
-.theme-switch {
-  --i: 3;
-}
 
-/* Hamburger: tre linee che diventano una X */
-.burger {
-  position: relative;
-  display: block;
-  width: 20px;
-  height: 14px;
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
 }
-.burger i {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-  transition:
-    transform 0.5s cubic-bezier(0.76, 0, 0.24, 1),
-    top 0.5s cubic-bezier(0.76, 0, 0.24, 1),
-    width 0.35s var(--ease),
-    opacity 0.25s var(--ease);
-}
-.burger i:nth-child(1) {
-  top: 0;
-}
-.burger i:nth-child(2) {
-  top: 6px;
-}
-.burger i:nth-child(3) {
-  top: 12px;
-  width: 65%;
-}
-.menu-btn:hover .burger i:nth-child(3) {
-  width: 100%;
-}
-.menu-btn[aria-expanded="true"] .burger i:nth-child(1) {
-  top: 6px;
-  transform: rotate(45deg);
-}
-.menu-btn[aria-expanded="true"] .burger i:nth-child(2) {
-  opacity: 0;
-  transform: scaleX(0);
-}
-.menu-btn[aria-expanded="true"] .burger i:nth-child(3) {
-  top: 6px;
-  width: 100%;
-  transform: rotate(-45deg);
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
 }
 
 @media (max-width: 900px) {

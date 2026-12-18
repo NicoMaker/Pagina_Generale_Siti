@@ -2,7 +2,10 @@
 <html lang="it">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <title>Nico Maker | Pagina Generale Siti</title>
 
     <meta name="author" content="Nico Maker" />
@@ -91,6 +94,7 @@
     <link rel="stylesheet" href="css/extra.css" />
     <link rel="stylesheet" href="css/modern.css" />
     <link rel="stylesheet" href="css/selection.css" />
+    <link rel="stylesheet" href="css/redesign.css" />
   </head>
 
   <body>
@@ -187,7 +191,7 @@
             aria-expanded="false"
             aria-controls="mobileMenu"
           >
-            <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
+            <i class="fas fa-bars"></i>
           </button>
         </div>
       </div>
@@ -202,6 +206,33 @@
         aria-modal="true"
         aria-label="Menu"
       >
+        <div class="mobile-menu__top">
+          <a
+            href="./"
+            class="brand__mark"
+            data-home
+            aria-label="Torna alla pagina iniziale"
+          >
+            <img
+              src="Icons/Logo Scuro.jpg"
+              alt=""
+              class="logo-img logo-img--dark"
+            />
+            <img
+              src="Icons/Logo_chiaro.jpg"
+              alt=""
+              class="logo-img logo-img--light"
+            />
+          </a>
+          <button
+            class="icon-btn"
+            type="button"
+            data-close-menu
+            aria-label="Chiudi menu"
+          >
+            <i class="fas fa-xmark"></i>
+          </button>
+        </div>
         <nav class="mobile-menu__nav">
           <a href="#home" class="mobile-menu__link" data-section="home">Home</a>
           <a href="#progetti" class="mobile-menu__link" data-section="progetti"

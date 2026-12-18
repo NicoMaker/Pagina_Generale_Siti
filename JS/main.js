@@ -9,9 +9,11 @@ import { createCatalog } from "./catalog.js";
 import { initSearch } from "./search.js";
 import { initHero } from "./hero.js";
 import { storage } from "./storage.js";
+import { initEffects } from "./effects.js";
 
 initTheme();
 initHeader();
+initEffects();
 
 // Alone che segue il mouse sulle card
 document.addEventListener("pointermove", (e) => {

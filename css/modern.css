@@ -214,7 +214,28 @@ body::before {
   }
 }
 
-/* ---------- Tema nel menu ---------- */
+/* ---------- Menu hamburger + tema ---------- */
+.mobile-menu__panel {
+  top: 10px;
+  right: 10px;
+  bottom: 10px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: var(--shadow-m);
+}
+.mobile-menu__backdrop {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.mobile-menu__link {
+  animation: intro-up 0.4s var(--ease) both;
+}
+.mobile-menu__link:nth-child(2) {
+  animation-delay: 0.07s;
+}
+.mobile-menu__link:nth-child(3) {
+  animation-delay: 0.14s;
+}
 .theme-switch {
   display: flex;
   align-items: center;
