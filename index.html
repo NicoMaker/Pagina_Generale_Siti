@@ -90,6 +90,7 @@
     <link rel="stylesheet" href="css/footer.css" />
     <link rel="stylesheet" href="css/extra.css" />
     <link rel="stylesheet" href="css/modern.css" />
+    <link rel="stylesheet" href="css/selection.css" />
   </head>
 
   <body>
@@ -319,8 +320,31 @@
               </div>
             </dl>
             <div class="panel-top">
-              <p class="panel-label">Categorie più grandi</p>
-              <ol class="top-list" id="topCategories"></ol>
+              <div class="panel-top__head">
+                <p class="panel-label" id="topLabel">Categorie</p>
+                <button
+                  type="button"
+                  class="pick-all"
+                  id="pickAll"
+                  aria-pressed="false"
+                >
+                  <i class="fas fa-check-double"></i>
+                  <span>Seleziona tutto</span>
+                </button>
+              </div>
+              <ol
+                class="top-list"
+                id="topCategories"
+                aria-label="Scegli una o più categorie"
+              ></ol>
+              <div class="panel-top__foot">
+                <span class="pick-info" id="pickInfo" aria-live="polite"
+                  >Nessuna selezione: vedi tutte</span
+                >
+                <a href="#progetti" class="btn btn--primary" id="pickGo">
+                  <i class="fas fa-arrow-down"></i> Vedi progetti
+                </a>
+              </div>
             </div>
           </aside>
         </div>
@@ -346,6 +370,13 @@
                 <small id="selectedInfo">tutte</small>
               </p>
               <span class="toolbar__tools">
+                <button
+                  type="button"
+                  class="toolbar__clear"
+                  id="selectAllCats"
+                >
+                  <i class="fas fa-check-double"></i> Seleziona tutte
+                </button>
                 <button
                   type="button"
                   class="toolbar__clear"

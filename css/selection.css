@@ -1,0 +1,140 @@
+/* ==========================================================
+   Scelta delle categorie nella home (una, alcune o tutte)
+   ========================================================== */
+.panel-top__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.panel-top__head .panel-label {
+  margin: 0;
+}
+
+/* Bottone "Seleziona tutto / Deseleziona tutto" */
+.pick-all {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+.pick-all:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.pick-all:active {
+  transform: scale(0.96);
+}
+.pick-all[aria-pressed="true"] {
+  background: linear-gradient(120deg, #00836f, #4059e0);
+  border-color: transparent;
+  color: #fff;
+}
+
+/* Riga categoria: icona + nome + conteggio, barra sotto */
+.top-list button {
+  grid-template-columns: 24px 1fr auto;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease);
+}
+.top-list button:hover {
+  background: var(--surface-2);
+}
+.top-list button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+.top-list button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.pick-name {
+  min-width: 0;
+  font-weight: 500;
+}
+/* l'icona della categoria resta a sinistra; da selezionata si colora
+   e compare una spunta sull'angolo */
+.pick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+}
+.pick > i {
+  font-size: 15px;
+  color: var(--muted);
+  transition: color var(--dur) var(--ease);
+}
+.top-list button[aria-pressed="true"] .pick > i {
+  color: var(--accent);
+}
+.pick b {
+  position: absolute;
+  top: -5px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00836f, #4059e0);
+  transform: scale(0);
+  transition: transform 0.25s var(--ease);
+}
+.pick b i {
+  font-size: 7px;
+  color: #fff;
+}
+.top-list button[aria-pressed="true"] .pick b {
+  transform: scale(1);
+}
+
+/* Piede del pannello: riepilogo + vai ai progetti */
+.panel-top__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.pick-info {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.panel-top__foot .btn {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+@media (max-width: 480px) {
+  .panel-top__foot .btn {
+    flex: 1;
+    justify-content: center;
+  }
+}

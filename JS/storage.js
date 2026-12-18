@@ -4,6 +4,7 @@
 
 const FAV_KEY = "pgs-favorites";
 const RECENT_KEY = "pgs-recent";
+const CATS_KEY = "pgs-categories"; // categorie selezionate (home + progetti)
 
 function read(key) {
   try {
@@ -47,5 +48,12 @@ export const storage = {
   },
   recent() {
     return [...recent];
+  },
+  // Categorie selezionate: restano memorizzate tra una visita e l'altra
+  cats() {
+    return read(CATS_KEY);
+  },
+  setCats(keys) {
+    write(CATS_KEY, [...keys]);
   },
 };

@@ -8,6 +8,7 @@ import { loadCatalog } from "./data.js";
 import { createCatalog } from "./catalog.js";
 import { initSearch } from "./search.js";
 import { initHero } from "./hero.js";
+import { storage } from "./storage.js";
 
 initTheme();
 initHeader();
@@ -28,6 +29,7 @@ history.scrollRestoration = "manual";
 document.querySelectorAll("[data-home]").forEach((el) =>
   el.addEventListener("click", (e) => {
     e.preventDefault();
+    storage.setCats([]); // pagina davvero pulita: niente categorie memorizzate
     location.assign(location.pathname);
   }),
 );

@@ -17,6 +17,7 @@ export function createCatalog({ categories, projects, byId }) {
   const recentList = document.getElementById("recentList");
   const section = document.getElementById("progetti");
   const clearBtn = document.getElementById("clearCats");
+  const selectAllBtn = document.getElementById("selectAllCats");
   const selectedInfo = document.getElementById("selectedInfo");
   const toolbar = document.getElementById("toolbar");
   const sourceEl = document.getElementById("sourceFilter");
@@ -41,6 +42,12 @@ export function createCatalog({ categories, projects, byId }) {
     state.query = params.get("q") || "";
     if (["site", "ext"].includes(params.get("src")))
       state.src = params.get("src");
+    // Pagina aperta senza filtri nell'indirizzo: si riprende la selezione salvata
+    if (!location.search)
+      storage
+        .cats()
+        .filter((k) => catByKey.has(k))
+        .forEach((k) => state.cats.add(k));
   }
   function writeUrl() {
     const params = new URLSearchParams();
@@ -130,10 +137,14 @@ export function createCatalog({ categories, projects, byId }) {
       btn.querySelector("small").textContent = totals[btn.dataset.src];
     });
 
+    const allPicked = state.cats.size === categories.length;
     clearBtn.hidden = !(state.cats.size || state.fav || state.src !== "all");
-    selectedInfo.textContent = state.cats.size
-      ? `${state.cats.size} ${state.cats.size === 1 ? "selezionata" : "selezionate"}`
-      : "tutte";
+    selectAllBtn.hidden = allPicked;
+    selectedInfo.textContent = allPicked
+      ? "tutte selezionate"
+      : state.cats.size
+        ? `${state.cats.size} ${state.cats.size === 1 ? "selezionata" : "selezionate"}`
+        : "tutte";
 
     const names = [...state.cats].map((k) => catByKey.get(k).name);
     const scope = names.length
@@ -357,6 +368,7 @@ export function createCatalog({ categories, projects, byId }) {
     renderChips();
     renderRecent();
     writeUrl();
+    storage.setCats(state.cats); // memorizzata: la home e i progetti restano allineati
     listeners.forEach((fn) => fn({ ...state, cats: [...state.cats] }));
   }
 
@@ -386,6 +398,10 @@ export function createCatalog({ categories, projects, byId }) {
     if (e.target.closest("[data-all]")) {
       state.cats.clear();
       render();
+      return;
+    }
+    if (e.target.closest("#selectAllCats")) {
+      api.selectAll();
       return;
     }
     if (e.target.closest("[data-clear]")) {
@@ -525,6 +541,20 @@ export function createCatalog({ categories, projects, byId }) {
       if (state.cats.has(key)) state.cats.delete(key);
       else state.cats.add(key);
       render();
+    },
+    // seleziona tutte le categorie in un colpo solo
+    selectAll() {
+      state.cats = new Set(categories.map((c) => c.key));
+      render();
+    },
+    // seleziona/deseleziona tutte (usato dal bottone nella home)
+    toggleAll() {
+      if (state.cats.size === categories.length) state.cats.clear();
+      else state.cats = new Set(categories.map((c) => c.key));
+      render();
+    },
+    isSelected(key) {
+      return state.cats.has(key);
     },
     clearCategories() {
       state.cats.clear();
