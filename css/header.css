@@ -181,7 +181,6 @@
 .mobile-menu__nav {
   display: flex;
   flex-direction: column;
-  counter-reset: menu;
 }
 .mobile-menu__link {
   display: flex;
@@ -193,16 +192,7 @@
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  counter-increment: menu;
   transition: color var(--dur) var(--ease);
-}
-.mobile-menu__link::before {
-  content: "0" counter(menu);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0;
-  color: var(--muted);
 }
 .mobile-menu__link:hover {
   color: var(--accent);
