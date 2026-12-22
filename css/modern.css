@@ -401,9 +401,6 @@ body::before {
   .header__actions {
     gap: 6px;
   }
-  .search-trigger {
-    display: none;
-  }
   .hero {
     padding-top: 40px;
   }
