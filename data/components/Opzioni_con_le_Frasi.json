@@ -2,6 +2,7 @@
   "key": "Opzioni_Con_Le_Frasi",
   "name": "Opzioni Con Le Frasi",
   "icon": "fa-font",
+  "color": "#da5a2f",
   "projects": [
     {
       "name": "Criptazione con Alfabeto Opposto",

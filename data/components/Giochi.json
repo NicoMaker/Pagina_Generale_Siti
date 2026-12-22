@@ -2,6 +2,7 @@
   "key": "Giochi",
   "name": "Giochi",
   "icon": "fa-gamepad",
+  "color": "#dacc2f",
   "projects": [
     { "name": "Gioco della Tombola", "link": "Site/Giochi/Tombola/index.html" },
     {

@@ -2,6 +2,7 @@
   "key": "Animali",
   "name": "Animali",
   "icon": "fa-paw",
+  "color": "#c1da2f",
   "projects": [
     {
       "name": "Convertitore Età del Gatto",

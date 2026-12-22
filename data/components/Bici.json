@@ -2,6 +2,7 @@
   "key": "Bici",
   "name": "Bici",
   "icon": "fa-bicycle",
+  "color": "#af2fda",
   "projects": [
     { "name": "Giri In Bici", "link": "https://giri-in-bici.netlify.app/" }
   ]

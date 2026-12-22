@@ -2,6 +2,7 @@
   "key": "Pokemon",
   "name": "Pokemon",
   "icon": "fa-dragon",
+  "color": "#2f6bda",
   "projects": [
     { "name": "Sito sui Pokemon", "link": "https://pokeapinico.netlify.app/" }
   ]

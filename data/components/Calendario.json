@@ -2,6 +2,7 @@
   "key": "Calendario",
   "name": "Calendario",
   "icon": "fa-calendar-alt",
+  "color": "#2fda68",
   "projects": [
     {
       "name": "Calcola Giorno della Settimana",

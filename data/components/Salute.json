@@ -2,6 +2,7 @@
   "key": "Salute",
   "name": "Salute",
   "icon": "fa-heartbeat",
+  "color": "#46da2f",
   "projects": [
     {
       "name": "Calcola Altezza ideale o Peso Ideale",

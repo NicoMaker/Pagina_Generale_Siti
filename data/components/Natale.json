@@ -2,6 +2,7 @@
   "key": "Natale",
   "name": "Natale",
   "icon": "fa-gifts",
+  "color": "#dad22f",
   "projects": [
     {
       "name": "Calendario dell'Avvento",

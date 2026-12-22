@@ -2,6 +2,7 @@
   "key": "Matematica",
   "name": "Matematica",
   "icon": "fa-calculator",
+  "color": "#da2f96",
   "projects": [
     {
       "name": "Esercizio Trifase",

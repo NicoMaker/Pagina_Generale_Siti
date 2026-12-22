@@ -2,7 +2,7 @@
 // Caricamento e normalizzazione di data/index.json
 // + un file JSON per ogni categoria: data/components/<Cat>.json
 // ==========================================================
-import { hueFrom, normalize } from "./utils.js";
+import { hueFrom, hueFromHex, normalize } from "./utils.js";
 
 const INDEX_URL = "data/index.json";
 const COMPONENTS = "data/components";
@@ -37,7 +37,8 @@ export async function loadCatalog() {
     .map(({ key, cat }) => {
       const name = (cat.name || key).replace(/_/g, " ");
       const icon = cat.icon || "fa-folder";
-      const hue = hueFrom(key);
+      // colore scelto nel JSON della categoria ("color": "#22aa66"); se manca o non è valido lo ricava dal nome
+      const hue = hueFromHex(cat.color) ?? hueFrom(key);
 
       const projects = (cat.projects || [])
         .map((p) => ({

@@ -2,6 +2,7 @@
   "key": "Info_Paesi_Stati",
   "name": "Info Paesi Stati",
   "icon": "fa-globe",
+  "color": "#2fbbda",
   "projects": [
     {
       "name": "Verifica Fuso Orario Città",
