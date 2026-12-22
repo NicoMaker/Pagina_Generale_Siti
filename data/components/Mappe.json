@@ -2,6 +2,7 @@
   "key": "Mappe",
   "name": "Mappe",
   "icon": "fa-map",
+  "color": "#bb2fda",
   "projects": [
     { "name": "Distanza Città", "link": "Site/Maps/Distanza_Citta/index.html" },
     {

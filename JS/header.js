@@ -50,7 +50,7 @@ export function initHeader() {
     if (instant) return hide();
     // a fine corsa del pannello (con una rete di sicurezza)
     const onEnd = (e) => {
-      if (e.target !== panel || e.propertyName !== "transform") return;
+      if (e.target !== panel || e.propertyName !== "clip-path") return;
       panel.removeEventListener("transitionend", onEnd);
       clearTimeout(hideTimer);
       hide();
@@ -78,8 +78,10 @@ export function initHeader() {
       "change",
       (e) => e.matches && closeMenu({ instant: true }),
     );
-  // Link attivo in base alla sezione visibile
+  // Link attivo + sezione nell'URL (#home, #progetti, #contatti), come nel portfolio
+  const ids = ["home", "progetti", "contatti"];
   const links = document.querySelectorAll("[data-section]");
+  let started = false; // finché non siamo alla sezione di partenza non toccare l'URL
   const setActive = (id) => {
     links.forEach((l) => {
       const on = l.dataset.section === id;
@@ -87,6 +89,8 @@ export function initHeader() {
       if (on) l.setAttribute("aria-current", "true");
       else l.removeAttribute("aria-current");
     });
+    if (started && location.hash !== `#${id}`)
+      history.replaceState(null, "", `#${id}`);
   };
   const observer = new IntersectionObserver(
     (entries) => {
@@ -96,9 +100,22 @@ export function initHeader() {
     },
     { rootMargin: "-45% 0px -50% 0px" },
   );
-  ["home", "progetti", "contatti"].forEach((id) => {
+  ids.forEach((id) => {
     const section = document.getElementById(id);
     if (section) observer.observe(section);
   });
-  setActive("home");
+
+  // Avvio: se l'URL ha una sezione valida parti da lì, altrimenti da Home.
+  // Si chiama a catalogo pronto, sotto l'intro, perché l'altezza della pagina è definitiva.
+  return {
+    start() {
+      const wanted = location.hash.slice(1);
+      const id = ids.includes(wanted) ? wanted : "home";
+      const target = document.getElementById(id);
+      if (id === "home" || !target) scrollTo({ top: 0, behavior: "instant" });
+      else target.scrollIntoView({ behavior: "instant" });
+      started = true;
+      setActive(id);
+    },
+  };
 }

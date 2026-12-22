@@ -2,6 +2,7 @@
   "key": "Astronomia",
   "name": "Astronomia",
   "icon": "fa-meteor",
+  "color": "#2f7cda",
   "projects": [
     { "name": "Fasi Lunari", "link": "Site/Astronomia/Fasi_Lunari/index.html" },
     {

@@ -2,6 +2,7 @@
   "key": "Motori",
   "name": "Motori",
   "icon": "fa-flag-checkered",
+  "color": "#2fda3a",
   "projects": [
     {
       "name": "Risultati F1 2026",

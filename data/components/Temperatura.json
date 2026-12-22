@@ -2,6 +2,7 @@
   "key": "Temperatura",
   "name": "Temperatura",
   "icon": "fa-temperature-high",
+  "color": "#46da2f",
   "projects": [
     {
       "name": "Conversioni Temperatura",

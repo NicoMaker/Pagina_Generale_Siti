@@ -2,6 +2,7 @@
   "key": "Calcio",
   "name": "Calcio",
   "icon": "fa-futbol",
+  "color": "#2f54da",
   "projects": [
     {
       "name": "Albo Classifica Serie A",

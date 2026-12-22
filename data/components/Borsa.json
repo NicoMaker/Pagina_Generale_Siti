@@ -2,6 +2,7 @@
   "key": "Borsa",
   "name": "Borsa",
   "icon": "fa-chart-line",
+  "color": "#99da2f",
   "projects": [
     { "name": "Cambi Valute", "link": "Site/Borsa/Cambi Valute/index.html" },
     {

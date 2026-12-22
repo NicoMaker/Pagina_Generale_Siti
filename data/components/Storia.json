@@ -2,6 +2,7 @@
   "key": "Storia",
   "name": "Storia",
   "icon": "fa-landmark",
+  "color": "#da2f3a",
   "projects": [
     { "name": "Antico Egitto", "link": "Site/History/Antico_Egitto/index.html" }
   ]

@@ -2,6 +2,7 @@
   "key": "Olimpiadi",
   "name": "Olimpiadi",
   "icon": "fa-medal",
+  "color": "#682fda",
   "projects": [
     {
       "name": "Medagliere Milano Cortina 2026",

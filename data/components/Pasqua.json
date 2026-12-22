@@ -2,6 +2,7 @@
   "key": "Pasqua",
   "name": "Pasqua",
   "icon": "fa-egg",
+  "color": "#652fda",
   "projects": [
     {
       "name": "Calcola la Data di Pasqua",

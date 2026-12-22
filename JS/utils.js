@@ -72,6 +72,20 @@ export function hueFrom(str) {
   return h;
 }
 
+/** Tinta (0-359) di un colore esadecimale (#rgb o #rrggbb); null se non valido. */
+export function hueFromHex(hex) {
+  let s = String(hex || "").trim().replace(/^#/, "");
+  if (s.length === 3) s = [...s].map((c) => c + c).join("");
+  if (!/^[0-9a-f]{6}$/i.test(s)) return null;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(s.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  if (d === 0) return 0;
+  const h =
+    max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return Math.round((h * 60 + 360) % 360);
+}
+
 /** Anima un numero da 0 al valore finale. */
 export function animateNumber(el, end, duration = 1200) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -2,6 +2,7 @@
   "key": "Utilità",
   "name": "Utilità",
   "icon": "fa-wrench",
+  "color": "#2fda65",
   "projects": [
     {
       "name": "Cronometro / Timer",

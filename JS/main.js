@@ -12,7 +12,7 @@ import { storage } from "./storage.js";
 import { initEffects } from "./effects.js";
 
 initTheme();
-initHeader();
+const header = initHeader();
 initEffects();
 
 // Alone che segue il mouse sulle card
@@ -53,5 +53,6 @@ try {
       (es. l'estensione Live Server di VS Code) oppure dal sito pubblicato.</p>
     </div>`;
 } finally {
+  header.start();
   hidePreloader();
 }
