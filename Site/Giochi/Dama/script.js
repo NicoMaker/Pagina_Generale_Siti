@@ -14,10 +14,14 @@ document.addEventListener("DOMContentLoaded", () => {
   let isDraw = false;
   let gameInProgress = false;
 
-  // Statistics
+  // Pezzo che sta facendo una presa multipla
+  let chainPiece = null;
+  let drawTimeout = null;
+
+  // Statistics (le vittorie sono per giocatore, non per colore)
   let gameCount = 1;
-  let whiteWins = 0;
-  let blackWins = 0;
+  let player1Wins = 0;
+  let player2Wins = 0;
   let draws = 0;
   let whiteCaptured = 0;
   let blackCaptured = 0;
@@ -35,8 +39,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const mandatoryCaptureToggle = document.getElementById("mandatory-capture");
   const resetAllButton = document.getElementById("reset-all");
   const gameCounterElement = document.getElementById("game-counter");
-  const whiteWinsElement = document.getElementById("white-wins");
-  const blackWinsElement = document.getElementById("black-wins");
+  const player1WinsElement = document.getElementById("player1-wins");
+  const player2WinsElement = document.getElementById("player2-wins");
+  const whitePlayerElement = document.getElementById("white-player");
+  const blackPlayerElement = document.getElementById("black-player");
   const drawsElement = document.getElementById("draws");
   const whiteCapturedElement = document.getElementById("white-captured");
   const blackCapturedElement = document.getElementById("black-captured");
@@ -50,6 +56,25 @@ document.addEventListener("DOMContentLoaded", () => {
   const drawModal = document.getElementById("draw-modal");
   const continueGameButton = document.getElementById("continue-game");
   const newGameDrawButton = document.getElementById("new-game-draw");
+
+  // Partite dispari: Giocatore 1 ha il Bianco. Partite pari: Giocatore 2.
+  function getPlayerNumber(color) {
+    const whitePlayer = gameCount % 2 === 1 ? 1 : 2;
+    return color === PLAYER_WHITE ? whitePlayer : 3 - whitePlayer;
+  }
+
+  function getPlayerLabel(color) {
+    const colorName = color === PLAYER_WHITE ? "Bianco" : "Nero";
+    return `Giocatore ${getPlayerNumber(color)} (${colorName})`;
+  }
+
+  function addWin(color) {
+    if (getPlayerNumber(color) === 1) {
+      player1Wins++;
+    } else {
+      player2Wins++;
+    }
+  }
 
   // Initialize the game
   initGame();
@@ -125,9 +150,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (gameInProgress) {
       findMandatoryCaptures();
       if (selectedPiece) {
-        findValidMoves(selectedPiece);
+        const { row, col } = selectedPiece;
         clearSelection();
-        selectPiece(selectedPiece.row, selectedPiece.col);
+        selectPiece(row, col);
       }
     }
   }
@@ -136,7 +161,7 @@ document.addEventListener("DOMContentLoaded", () => {
     createBoard();
     setupPieces();
 
-    currentPlayer = gameCount % 2 === 0 ? PLAYER_BLACK : PLAYER_WHITE;
+    currentPlayer = PLAYER_WHITE;
     isDraw = false;
     gameInProgress = true;
     gameOver = false;
@@ -166,14 +191,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function updateStats() {
     gameCounterElement.textContent = `Partita: ${gameCount}`;
-    whiteWinsElement.textContent = whiteWins;
-    blackWinsElement.textContent = blackWins;
+    player1WinsElement.textContent = player1Wins;
+    player2WinsElement.textContent = player2Wins;
+    whitePlayerElement.textContent = getPlayerNumber(PLAYER_WHITE);
+    blackPlayerElement.textContent = getPlayerNumber(PLAYER_BLACK);
     drawsElement.textContent = draws;
-    whiteCapturedElement.textContent = whiteCaptured;
-    blackCapturedElement.textContent = blackCaptured;
+    // whiteCaptured = pezzi bianchi persi, quindi catturati dal Nero
+    whiteCapturedElement.textContent = blackCaptured;
+    blackCapturedElement.textContent = whiteCaptured;
   }
 
   function createBoard() {
+    clearTimeout(drawTimeout);
+    chainPiece = null;
+    selectedPiece = null;
     boardElement.innerHTML = "";
     board = [];
 
@@ -259,7 +290,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const col = Number.parseInt(square.dataset.col);
 
     if (board[row][col] && board[row][col].player === currentPlayer) {
-      if (mandatoryCapture && mandatoryCaptures.length > 0) {
+      if (chainPiece) {
+        if (board[row][col] !== chainPiece) {
+          showMessage("Devi continuare a mangiare con lo stesso pezzo!");
+          return;
+        }
+      } else if (mandatoryCapture && mandatoryCaptures.length > 0) {
         const canCapture = mandatoryCaptures.some(
           (capture) => capture.piece.row === row && capture.piece.col === col,
         );
@@ -312,6 +348,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function findValidMoves(piece) {
     validMoves = [];
+
+    if (chainPiece) {
+      findCaptures(piece, [], validMoves);
+      return;
+    }
 
     if (mandatoryCapture && mandatoryCaptures.length > 0) {
       const pieceMandatoryCaptures = mandatoryCaptures.filter(
@@ -545,6 +586,7 @@ document.addEventListener("DOMContentLoaded", () => {
     findCaptures(piece, [], furtherCaptures);
 
     if (mandatoryCapture && captures.length > 0 && furtherCaptures.length > 0) {
+      chainPiece = piece;
       selectedPiece = piece;
       validMoves = furtherCaptures;
       highlightValidMoves();
@@ -554,6 +596,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       pieceElement.classList.add("selected");
     } else {
+      chainPiece = null;
       currentPlayer =
         currentPlayer === PLAYER_WHITE ? PLAYER_BLACK : PLAYER_WHITE;
       updateStatus();
@@ -575,9 +618,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function updateStatus() {
-    statusElement.textContent = `Turno: ${
-      currentPlayer === PLAYER_WHITE ? "Bianco" : "Nero"
-    }`;
+    statusElement.textContent = `Turno: ${getPlayerLabel(currentPlayer)}`;
     statusElement.style.backgroundColor =
       currentPlayer === PLAYER_WHITE ? "#f0f0f0" : "#333";
     statusElement.style.color =
@@ -603,14 +644,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (whitePieces === 0 || blackPieces === 0) {
       gameOver = true;
       gameInProgress = false;
-      const winner = whitePieces === 0 ? "Nero" : "Bianco";
-      statusElement.textContent = `Partita finita! Vince: ${winner}`;
-
-      if (winner === "Bianco") {
-        whiteWins++;
-      } else {
-        blackWins++;
-      }
+      const winner = whitePieces === 0 ? PLAYER_BLACK : PLAYER_WHITE;
+      statusElement.textContent = `Partita finita! Vince: ${getPlayerLabel(winner)}`;
+      addWin(winner);
 
       updateStats();
       updateButtonStates();
@@ -630,6 +666,13 @@ document.addEventListener("DOMContentLoaded", () => {
           const piece = board[row][col];
 
           if (piece && piece.player === currentPlayer) {
+            const captureMoves = [];
+            findCaptures(piece, [], captureMoves);
+            if (captureMoves.length > 0) {
+              hasValidMoves = true;
+              break;
+            }
+
             const directions = piece.isKing
               ? [
                   [-1, -1],
@@ -677,18 +720,14 @@ document.addEventListener("DOMContentLoaded", () => {
         updateStats();
         updateButtonStates();
 
-        setTimeout(() => {
+        drawTimeout = setTimeout(() => {
           showDrawModal();
         }, 1000);
       } else {
-        const winner = currentPlayer === PLAYER_WHITE ? "Nero" : "Bianco";
-        statusElement.textContent = `Partita finita! Vince: ${winner}`;
-
-        if (winner === "Bianco") {
-          whiteWins++;
-        } else {
-          blackWins++;
-        }
+        const winner =
+          currentPlayer === PLAYER_WHITE ? PLAYER_BLACK : PLAYER_WHITE;
+        statusElement.textContent = `Partita finita! Vince: ${getPlayerLabel(winner)}`;
+        addWin(winner);
 
         updateStats();
         updateButtonStates();
@@ -705,7 +744,7 @@ document.addEventListener("DOMContentLoaded", () => {
     isDraw = false;
     gameInProgress = true;
 
-    currentPlayer = gameCount % 2 === 0 ? PLAYER_BLACK : PLAYER_WHITE;
+    currentPlayer = PLAYER_WHITE;
 
     selectedPiece = null;
     validMoves = [];
@@ -734,7 +773,7 @@ document.addEventListener("DOMContentLoaded", () => {
     isDraw = false;
     gameInProgress = true;
 
-    currentPlayer = gameCount % 2 === 0 ? PLAYER_BLACK : PLAYER_WHITE;
+    currentPlayer = PLAYER_WHITE;
 
     selectedPiece = null;
     validMoves = [];
@@ -751,8 +790,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function resetAllStats() {
     gameCount = 1;
-    whiteWins = 0;
-    blackWins = 0;
+    player1Wins = 0;
+    player2Wins = 0;
     draws = 0;
     whiteCaptured = 0;
     blackCaptured = 0;
@@ -852,14 +891,14 @@ document.addEventListener("DOMContentLoaded", () => {
     titleElement.className = "victory-title";
 
     const messageElement = document.createElement("p");
-    messageElement.textContent = `Il giocatore ${winner} ha vinto la partita!`;
+    messageElement.textContent = `${getPlayerLabel(winner)} ha vinto la partita!`;
     messageElement.className = "victory-message";
 
     const statsElement = document.createElement("div");
     statsElement.className = "victory-stats";
     statsElement.innerHTML = `
       <p>Partita #${gameCount}</p>
-      <p>Vittorie Bianco: ${whiteWins} | Vittorie Nero: ${blackWins} | Pareggi: ${draws}</p>
+      <p>Giocatore 1: ${player1Wins} | Giocatore 2: ${player2Wins} | Pareggi: ${draws}</p>
     `;
 
     const closeButton = document.createElement("button");

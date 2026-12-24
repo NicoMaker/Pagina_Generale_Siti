@@ -23,7 +23,7 @@
       <div class="header">
         <h1>Dama</h1>
         <div class="game-info">
-          <div id="status" class="status">Turno: Bianco</div>
+          <div id="status" class="status">Turno: Giocatore 1 (Bianco)</div>
           <div id="game-counter" class="counter">Partita: 1</div>
         </div>
       </div>
@@ -64,12 +64,12 @@
           <div class="stat-box">
             <h3>Vittorie</h3>
             <div class="stat-row">
-              <span>Bianco:</span>
-              <span id="white-wins">0</span>
+              <span>Giocatore 1:</span>
+              <span id="player1-wins">0</span>
             </div>
             <div class="stat-row">
-              <span>Nero:</span>
-              <span id="black-wins">0</span>
+              <span>Giocatore 2:</span>
+              <span id="player2-wins">0</span>
             </div>
             <div class="stat-row">
               <span>Pareggi:</span>
@@ -79,11 +79,11 @@
           <div class="stat-box">
             <h3>Pezzi Catturati</h3>
             <div class="stat-row">
-              <span>Bianchi:</span>
+              <span>Bianco (G<span id="white-player">1</span>):</span>
               <span id="white-captured">0</span>
             </div>
             <div class="stat-row">
-              <span>Neri:</span>
+              <span>Nero (G<span id="black-player">2</span>):</span>
               <span id="black-captured">0</span>
             </div>
           </div>
@@ -102,8 +102,9 @@
             nere).
           </li>
           <li>
-            Ad ogni turno si invertono i colori ovvero prima parte il bianco e
-            poi il nero e cosi via
+            Il Bianco muove sempre per primo. Ad ogni nuova partita i
+            giocatori si scambiano i colori: nelle partite dispari il Giocatore 1
+            ha il Bianco, nelle pari il Giocatore 2.
           </li>
           <li>
             La pedina muove un passo per volta e solo in avanti. Quando una
