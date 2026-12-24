@@ -26,6 +26,11 @@ export function createCatalog({ categories, projects, byId }) {
   const catFilter = document.getElementById("catFilter");
   const catNone = document.getElementById("catNone");
 
+  // riga di spiegazione sotto lo stato della ricerca
+  const helpEl = document.createElement("p");
+  helpEl.className = "search-help";
+  statusEl.after(helpEl);
+
   // cats = categorie selezionate (vuoto = tutte), fav = solo preferiti
   const state = { cats: new Set(), fav: false, src: "all", query: "" };
   const listeners = new Set();
@@ -202,6 +207,19 @@ export function createCatalog({ categories, projects, byId }) {
       </article>`;
   }
 
+  // "Dove si trova": Categoria › cartelle del progetto, oppure sito esterno
+  function whereLine(p, tokens) {
+    let parts;
+    if (p.external) parts = [p.catName, "sito esterno", hostOf(p.link)];
+    else {
+      const dirs = p.link.split("/").slice(0, -1);
+      parts = dirs.map((d) => d.replace(/_/g, " "));
+    }
+    return `<span class="proj-card__where"><b>Si trova in:</b> ${parts
+      .map((t) => highlight(t, tokens))
+      .join(" › ")}</span>`;
+  }
+
   function projectCard(p, i, tokens, showCategory) {
     const fav = storage.isFavorite(p.id);
     const where = p.external
@@ -215,6 +233,7 @@ export function createCatalog({ categories, projects, byId }) {
           data-open="${escapeHtml(p.id)}">
           <span class="proj-card__name">${highlight(p.name, tokens)}</span>
           <span class="proj-card__meta">${cat}${where}</span>
+          ${whereLine(p, tokens)}
         </a>
         <span class="proj-card__actions">
           <button type="button" class="mini-btn ${fav ? "is-fav" : ""}" data-fav="${escapeHtml(p.id)}"
@@ -228,6 +247,18 @@ export function createCatalog({ categories, projects, byId }) {
         </span>
         <i class="fas fa-arrow-up-right-from-square proj-card__arrow" aria-hidden="true"></i>
       </article>`;
+  }
+
+  // cartelle (e siti esterni) che contengono i progetti di una categoria
+  function categoryPlace(items, tokens) {
+    const places = new Set(
+      items.map((p) =>
+        p.external
+          ? "siti esterni"
+          : p.folder.replace(/\//g, " › ").replace(/_/g, " "),
+      ),
+    );
+    return [...places].map((t) => highlight(t, tokens)).join(", ");
   }
 
   function groupedProjects(list, tokens, showCategory = false) {
@@ -246,6 +277,7 @@ export function createCatalog({ categories, projects, byId }) {
               <span class="tile"><i class="fas ${c.icon}"></i></span>
               ${escapeHtml(c.name)} <small>${items.length}</small>
             </h3>
+            <p class="proj-group__where"><b>Si trova in:</b> ${categoryPlace(items, tokens)}</p>
             <div class="proj-grid">${items.map((p) => projectCard(p, i++, tokens, showCategory)).join("")}</div>
           </div>`;
       })
@@ -365,6 +397,9 @@ export function createCatalog({ categories, projects, byId }) {
     viewEl.innerHTML = scope.length ? html : "";
     emptyEl.hidden = scope.length > 0;
     statusEl.textContent = status;
+    helpEl.textContent = tokens.length
+      ? "Sotto ogni risultato vedi dove si trova il progetto. Invio apre il primo, Esc svuota la ricerca."
+      : "Scrivi il nome di un progetto, una categoria o una cartella (es. “math euclide”). Con più parole devono esserci tutte.";
     renderChips();
     renderRecent();
     writeUrl();

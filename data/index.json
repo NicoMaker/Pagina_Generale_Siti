@@ -13,7 +13,7 @@
     { "key": "Info_Paesi_Stati", "file": "Info_Paesi_Stati.json" },
     { "key": "Matematica", "file": "Matematica.json" },
     { "key": "Natale", "file": "Natale.json" },
-    { "key": "Opzioni_Con_Le_Frasi", "file": "Opzioni_con_Le_Frasi.json" },
+    { "key": "Opzioni_Con_Le_Frasi", "file": "Opzioni_con_le_Frasi.json" },
     { "key": "Pasqua", "file": "Pasqua.json" },
     { "key": "Password", "file": "Password.json" },
     { "key": "Pokemon", "file": "Pokemon.json" },
