@@ -9,8 +9,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const resetStatsBtn = document.getElementById("reset-stats-btn");
   const whiteCaptured = document.getElementById("white-captured");
   const blackCaptured = document.getElementById("black-captured");
-  const whiteWins = document.getElementById("white-wins");
-  const blackWins = document.getElementById("black-wins");
+  const player1Wins = document.getElementById("player1-wins");
+  const player2Wins = document.getElementById("player2-wins");
+  const drawsCount = document.getElementById("draws-count");
+  const whitePlayerName = document.getElementById("white-player");
+  const blackPlayerName = document.getElementById("black-player");
   const gameCount = document.getElementById("game-count");
 
   // Elementi per l'overlay di vittoria
@@ -35,10 +38,27 @@ document.addEventListener("DOMContentLoaded", () => {
   let gameOver = false;
   let whiteCaptures = [];
   let blackCaptures = [];
+  let enPassantTarget = null; // casella catturabile "en passant"
+  let victoryTimeout = null;
   const stats = {
-    white: 0,
-    black: 0,
+    1: 0,
+    2: 0,
+    draws: 0,
   };
+
+  // Partite dispari: Giocatore 1 ha il Bianco. Partite pari: Giocatore 2.
+  function getPlayerNumber(color) {
+    const whitePlayer = gameNumber % 2 === 1 ? 1 : 2;
+    return color === "white" ? whitePlayer : 3 - whitePlayer;
+  }
+
+  function getColorName(color) {
+    return color === "white" ? "Bianco" : "Nero";
+  }
+
+  function getPlayerLabel(color) {
+    return `Giocatore ${getPlayerNumber(color)} (${getColorName(color)})`;
+  }
 
   // Assicurati che gli overlay siano nascosti all'inizio
   victoryOverlay.classList.remove("active");
@@ -114,6 +134,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Aggiorna l'interfaccia
     updateTurnIndicator();
     updateCapturedPieces();
+    updateStats();
 
     // Abilita il pulsante di reset
     resetBtn.disabled = false;
@@ -124,9 +145,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Posiziona i pezzi sulla scacchiera
   function setupPieces() {
-    // Determina il colore del giocatore iniziale in base al numero della partita
-    const startingPlayer = gameNumber % 2 === 0 ? "black" : "white";
-    currentPlayer = startingPlayer;
+    // Il Bianco muove sempre per primo
+    currentPlayer = "white";
+    enPassantTarget = null;
 
     // Pedoni
     for (let col = 0; col < 8; col++) {
@@ -235,17 +256,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Controlla se la mossa è valida
       if (isValidMove(selectedRow, selectedCol, row, col)) {
-        // Verifica se questa mossa darà scacco
-        const willGiveCheck = willMoveGiveCheck(
-          selectedRow,
-          selectedCol,
-          row,
-          col,
-        );
-
-        // Verifica se questa mossa catturerà un pezzo
-        const willCapture = board[row][col].piece !== null;
-
         // Rimuovi l'evidenziazione del pezzo che dà scacco
         document.querySelectorAll(".checking-piece").forEach((square) => {
           square.classList.remove("checking-piece");
@@ -254,55 +264,17 @@ document.addEventListener("DOMContentLoaded", () => {
         movePiece(selectedRow, selectedCol, row, col);
         clearSelection();
 
-        // Se il gioco non è terminato (non è stato catturato un re)
-        if (!gameOver) {
-          // Passa il turno all'altro giocatore
-          currentPlayer = getOpponentColor(currentPlayer);
-          updateTurnIndicator();
+        // Passa il turno all'altro giocatore
+        currentPlayer = getOpponentColor(currentPlayer);
+        updateTurnIndicator();
 
-          // Controlla se il re è sotto scacco
-          const isCheck = highlightCheck();
+        // Controlla scacco, scacco matto e stallo sulla posizione reale
+        const isCheck = highlightCheck();
 
-          // Mostra messaggio di scacco se la mossa ha dato scacco
-          if (willGiveCheck && isCheck) {
-            gameStatus.textContent = `${getOpponentColor(currentPlayer) === "white" ? "Bianco" : "Nero"} ha dato scacco!`;
-            gameStatus.classList.add("check-message");
-
-            // Rimuovi la classe dopo un po'
-            setTimeout(() => {
-              gameStatus.classList.remove("check-message");
-            }, 2000);
-
-            // Controlla se c'è scacco matto
-            const isCheckmateVar = isCheckmate(currentPlayer);
-            if (isCheckmateVar) {
-              // Dichiara la vittoria per scacco matto
-              gameOver = true;
-
-              // Aggiorna le statistiche
-              stats[getOpponentColor(currentPlayer)]++;
-              updateStats(getOpponentColor(currentPlayer));
-
-              // Aggiungi effetto di vittoria alla scacchiera
-              chessboard.classList.add("victory-effect");
-
-              // Mostra l'animazione di scacco matto
-              animateCheckmate();
-
-              // Mostra l'overlay di vittoria dopo un breve ritardo
-              setTimeout(() => {
-                showVictoryOverlay(getOpponentColor(currentPlayer), true);
-              }, 1500);
-
-              // Disabilita il pulsante di reset
-              resetBtn.disabled = true;
-            }
-          }
-
-          // Controlla se c'è stallo
-          if (isStalemate(currentPlayer)) {
-            endGame("Patta per stallo!");
-          }
+        if (isCheck && isCheckmate(currentPlayer)) {
+          declareWinner(getOpponentColor(currentPlayer));
+        } else if (isStalemate(currentPlayer)) {
+          declareDraw();
         }
       } else if (clickedSquare.piece && clickedSquare.color === currentPlayer) {
         // Se clicca su un altro suo pezzo, seleziona quello
@@ -343,7 +315,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
 
-    if (!kingRow && !kingCol) return false;
+    if (kingRow === undefined) return false;
 
     // Verifica se il re avversario sarà sotto scacco dopo la mossa
     const originalBoard = board;
@@ -379,7 +351,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".valid-move").forEach((square) => {
       square.classList.remove(
         "valid-move",
-        "can-capture-king",
         "can-give-check",
       );
     });
@@ -393,11 +364,6 @@ document.addEventListener("DOMContentLoaded", () => {
     validMoves.forEach(([toRow, toCol]) => {
       const square = getSquareElement(toRow, toCol);
       square.classList.add("valid-move");
-
-      // Verifica se questa mossa può catturare un re
-      if (board[toRow][toCol].piece === "king") {
-        square.classList.add("can-capture-king");
-      }
 
       // Verifica se questa mossa darà scacco
       if (willMoveGiveCheck(fromRow, fromCol, toRow, toCol)) {
@@ -417,13 +383,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const kingPosition = findKing(currentPlayer);
     if (
       kingPosition &&
-      isInCheck(currentPlayer, kingPosition[0], kingPosition[1])
+      isInCheckFunc(currentPlayer, kingPosition[0], kingPosition[1])
     ) {
       const square = getSquareElement(kingPosition[0], kingPosition[1]);
       square.classList.add("check");
 
       // Aggiorna il messaggio di gioco
-      gameStatus.textContent = `${currentPlayer === "white" ? "Bianco" : "Nero"} è sotto scacco!`;
+      gameStatus.textContent = `${getPlayerLabel(currentPlayer)} è sotto scacco!`;
       gameStatus.classList.add("check-message");
 
       // Trova il pezzo che dà scacco per evidenziarlo
@@ -445,12 +411,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const pawnDirections =
       defendingColor === "white"
         ? [
-            [1, -1],
-            [1, 1],
-          ]
-        : [
             [-1, -1],
             [-1, 1],
+          ]
+        : [
+            [1, -1],
+            [1, 1],
           ];
     for (const [dr, dc] of pawnDirections) {
       const newRow = kingRow + dr;
@@ -561,8 +527,9 @@ document.addEventListener("DOMContentLoaded", () => {
     turnIndicator.className = `turn-indicator ${currentPlayer}-turn`;
 
     // Aggiorna il testo del giocatore corrente
-    currentPlayerText.textContent =
-      currentPlayer === "white" ? "Bianco" : "Nero";
+    currentPlayerText.textContent = getPlayerLabel(currentPlayer);
+    whitePlayerName.textContent = getPlayerNumber("white");
+    blackPlayerName.textContent = getPlayerNumber("black");
 
     // Aggiungi animazione per evidenziare il cambio di turno
     turnIndicator.classList.add("turn-active");
@@ -579,6 +546,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const targetSquare = board[toRow][toCol];
     const targetElement = getSquareElement(toRow, toCol);
 
+    // Cattura "en passant": il pedone preso è accanto, non sulla destinazione
+    if (
+      movingPiece.piece === "pawn" &&
+      enPassantTarget &&
+      toRow === enPassantTarget[0] &&
+      toCol === enPassantTarget[1]
+    ) {
+      capturePiece("pawn", board[fromRow][toCol].color);
+      board[fromRow][toCol] = { piece: null, color: null };
+      updateSquare(fromRow, toCol);
+    }
+
     // Se c'è un pezzo nella casella di destinazione, lo cattura
     if (targetSquare.piece) {
       // Aggiungi effetto di cattura
@@ -587,29 +566,17 @@ document.addEventListener("DOMContentLoaded", () => {
         targetElement.classList.remove("piece-captured-effect");
       }, 500);
 
-      // Controlla se il pezzo catturato è un re
-      if (targetSquare.piece === "king") {
-        // Dichiara immediatamente la vittoria
-        gameOver = true;
-
-        // Aggiorna le statistiche
-        stats[currentPlayer]++;
-        updateStats(currentPlayer);
-
-        // Aggiungi effetto di vittoria alla scacchiera
-        chessboard.classList.add("victory-effect");
-
-        // Mostra l'overlay di vittoria dopo un breve ritardo
-        setTimeout(() => {
-          showVictoryOverlay(currentPlayer);
-        }, 800);
-
-        // Disabilita il pulsante di reset
-        resetBtn.disabled = true;
-      }
-
       capturePiece(targetSquare.piece, targetSquare.color);
     }
+
+    // Dopo un doppio passo il pedone può essere preso en passant (solo subito)
+    enPassantTarget =
+      movingPiece.piece === "pawn" && Math.abs(fromRow - toRow) === 2
+        ? [(fromRow + toRow) / 2, fromCol]
+        : null;
+
+    // Serve per l'arrocco: re e torre non devono essersi mai mossi
+    movingPiece.hasMoved = true;
 
     // Gestione dell'arrocco
     if (movingPiece.piece === "king" && Math.abs(fromCol - toCol) === 2) {
@@ -748,8 +715,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (
         isInBounds(newRow, newCol) &&
-        board[newRow][newCol].piece &&
-        board[newRow][newCol].color !== color
+        ((board[newRow][newCol].piece &&
+          board[newRow][newCol].color !== color) ||
+          (enPassantTarget &&
+            newRow === enPassantTarget[0] &&
+            newCol === enPassantTarget[1] &&
+            newRow === (color === "white" ? 2 : 5)))
       ) {
         moves.push([newRow, newCol]);
       }
@@ -896,7 +867,13 @@ document.addEventListener("DOMContentLoaded", () => {
   // Controlla se è possibile fare l'arrocco
   function canCastle(kingRow, kingCol, rookRow, rookCol, color) {
     // Controlla se il re e la torre sono nelle posizioni iniziali
-    if (kingCol !== 4 || (rookCol !== 0 && rookCol !== 7)) {
+    const homeRow = color === "white" ? 7 : 0;
+    if (
+      kingRow !== homeRow ||
+      kingCol !== 4 ||
+      board[kingRow][kingCol].hasMoved ||
+      board[rookRow][rookCol].hasMoved
+    ) {
       return false;
     }
 
@@ -928,44 +905,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Controlla se una mossa è valida
   function isValidMove(fromRow, fromCol, toRow, toCol) {
-    // Se il re è sotto scacco, verifica che la mossa risolva lo scacco
-    const kingPosition = findKing(currentPlayer);
-    if (
-      kingPosition &&
-      isInCheckFunc(currentPlayer, kingPosition[0], kingPosition[1])
-    ) {
-      // Crea una copia temporanea della scacchiera
-      const tempBoard = JSON.parse(JSON.stringify(board));
-
-      // Esegui la mossa sulla copia
-      tempBoard[toRow][toCol] = tempBoard[fromRow][fromCol];
-      tempBoard[fromRow][fromCol] = { piece: null, color: null };
-
-      // Trova la posizione del re dopo la mossa
-      let kingRow, kingCol;
-      if (
-        tempBoard[toRow][toCol].piece === "king" &&
-        tempBoard[toRow][toCol].color === currentPlayer
-      ) {
-        kingRow = toRow;
-        kingCol = toCol;
-      } else {
-        kingRow = kingPosition[0];
-        kingCol = kingPosition[1];
-      }
-
-      // Controlla se il re è ancora sotto scacco dopo la mossa
-      const originalBoard = board;
-      board = tempBoard;
-      const stillInCheck = isSquareAttacked(kingRow, kingCol, currentPlayer);
-      board = originalBoard;
-
-      // Se il re è ancora sotto scacco, la mossa non è valida
-      if (stillInCheck) {
-        return false;
-      }
-    }
-
     // Verifica se la mossa è tra quelle valide calcolate
     return validMoves.some(([row, col]) => row === toRow && col === toCol);
   }
@@ -1003,12 +942,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const pawnDirections =
       defendingColor === "white"
         ? [
-            [1, -1],
-            [1, 1],
-          ]
-        : [
             [-1, -1],
             [-1, 1],
+          ]
+        : [
+            [1, -1],
+            [1, 1],
           ];
     for (const [dr, dc] of pawnDirections) {
       const newRow = row + dr;
@@ -1142,6 +1081,15 @@ document.addEventListener("DOMContentLoaded", () => {
     // Crea una copia temporanea della scacchiera
     const tempBoard = JSON.parse(JSON.stringify(board));
 
+    // En passant: nella simulazione va tolto anche il pedone catturato
+    if (
+      tempBoard[fromRow][fromCol].piece === "pawn" &&
+      fromCol !== toCol &&
+      !tempBoard[toRow][toCol].piece
+    ) {
+      tempBoard[fromRow][toCol] = { piece: null, color: null };
+    }
+
     // Esegui la mossa sulla copia
     tempBoard[toRow][toCol] = tempBoard[fromRow][fromCol];
     tempBoard[fromRow][fromCol] = { piece: null, color: null };
@@ -1232,28 +1180,49 @@ document.addEventListener("DOMContentLoaded", () => {
     return true;
   }
 
-  // Termina il gioco
-  function endGame(message) {
+  // Termina la partita con un vincitore (scacco matto)
+  function declareWinner(winner) {
     gameOver = true;
-    gameStatus.textContent = message;
-    gameStatus.classList.add("end-message");
+    stats[getPlayerNumber(winner)]++;
+    updateStats();
 
-    // Disabilita il pulsante di reset
+    gameStatus.textContent = `Scacco matto! Vince ${getPlayerLabel(winner)}`;
+    chessboard.classList.add("victory-effect", "checkmate");
     resetBtn.disabled = true;
+
+    victoryTimeout = setTimeout(() => {
+      showVictoryOverlay(
+        "Scacco Matto!",
+        `${getPlayerLabel(winner)} ha vinto la partita!`,
+        winner,
+      );
+    }, 1500);
   }
 
-  // Mostra l'overlay di vittoria
-  function showVictoryOverlay(winner, checkmate = false) {
+  // Termina la partita in parità (stallo)
+  function declareDraw() {
+    gameOver = true;
+    stats.draws++;
+    updateStats();
+
+    gameStatus.textContent = "Patta per stallo!";
+    gameStatus.classList.add("end-message");
+    resetBtn.disabled = true;
+
+    victoryTimeout = setTimeout(() => {
+      showVictoryOverlay("Patta!", "La partita finisce per stallo.", "white");
+    }, 800);
+  }
+
+  // Mostra l'overlay di fine partita
+  function showVictoryOverlay(title, message, pieceColor) {
     victoryOverlay.classList.add("active");
+    victoryTitle.textContent = title;
+    victoryMessage.textContent = message;
 
-    // Aggiorna il titolo e il messaggio
-    victoryTitle.textContent = checkmate ? "Scacco Matto!" : "Vittoria!";
-    victoryMessage.textContent = `${winner === "white" ? "Bianco" : "Nero"} ha vinto la partita!`;
-
-    // Aggiorna il pezzo di vittoria
     victoryPiece.className = "victory-piece";
-    victoryPiece.classList.add(`${winner}-piece`);
-    victoryPiece.textContent = getPieceSymbol("king", winner);
+    victoryPiece.classList.add(`${pieceColor}-piece`);
+    victoryPiece.textContent = getPieceSymbol("king", pieceColor);
   }
 
   // Nascondi l'overlay di vittoria
@@ -1262,69 +1231,42 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Aggiorna le statistiche
-  function updateStats(winner) {
-    whiteWins.textContent = `${stats.white}`;
-    blackWins.textContent = `${stats.black}`;
+  function updateStats() {
+    player1Wins.textContent = `${stats[1]}`;
+    player2Wins.textContent = `${stats[2]}`;
+    drawsCount.textContent = `${stats.draws}`;
     gameCount.textContent = `${gameNumber}`;
   }
 
-  // Anima lo scacco matto
-  function animateCheckmate() {
-    chessboard.classList.add("checkmate");
-  }
-
-  // Resetta il gioco
+  // Ricomincia la partita corrente (stessi colori)
   function resetGame() {
-    // Resetta lo stato del gioco
-    board = [];
+    clearTimeout(victoryTimeout);
     selectedPiece = null;
     validMoves = [];
-    currentPlayer = "white";
     gameOver = false;
     whiteCaptures = [];
     blackCaptures = [];
 
-    // Nascondi l'overlay di vittoria
     hideVictoryOverlay();
-
-    // Inizializza la scacchiera
-    initBoard();
-
-    // Aggiorna l'interfaccia
-    updateTurnIndicator();
-    updateCapturedPieces();
-
-    // Aggiorna il messaggio di gioco
     gameStatus.textContent = "";
     gameStatus.classList.remove("check-message", "end-message");
 
-    // Rimuovi eventuali classi di animazione dalla scacchiera
-    chessboard.classList.remove("victory-effect", "checkmate");
-  }
-
-  // Inizia una nuova partita
-  function newGame() {
-    // Incrementa il numero della partita
-    gameNumber++;
-
-    // Resetta il gioco
-    resetGame();
-
-    // Inizializza la scacchiera
     initBoard();
-
-    // Aggiorna le statistiche
-    updateStats();
   }
 
-  // Resetta le statistiche
-  function resetStats() {
-    stats.white = 0;
-    stats.black = 0;
-    gameNumber = 1;
+  // Inizia una nuova partita (i giocatori si scambiano i colori)
+  function newGame() {
+    gameNumber++;
+    resetGame();
+  }
 
-    // Aggiorna le statistiche
-    updateStats();
+  // Azzera le statistiche e riparte dalla partita 1
+  function resetStats() {
+    stats[1] = 0;
+    stats[2] = 0;
+    stats.draws = 0;
+    gameNumber = 1;
+    resetGame();
   }
 
   // Carica il tema preferito dell'utente all'avvio
@@ -1341,9 +1283,4 @@ document.addEventListener("DOMContentLoaded", () => {
   infoBtn.addEventListener("click", showRules);
   themeToggleBtn.addEventListener("click", toggleTheme);
   closeRulesBtn.addEventListener("click", hideRules);
-
-  // Declare isInCheck here
-  function isInCheck(color, row, col) {
-    return isSquareAttacked(row, col, color);
-  }
 });

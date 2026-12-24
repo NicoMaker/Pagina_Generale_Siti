@@ -50,7 +50,7 @@
               <div class="turn-piece black">♚</div>
               <div class="turn-text">
                 <i class="fas fa-chess-king"></i> Turno:
-                <span id="current-player">Bianco</span>
+                <span id="current-player">Giocatore 1 (Bianco)</span>
               </div>
             </div>
             <div id="game-status" class="game-status"></div>
@@ -75,11 +75,11 @@
           <h2><i class="fas fa-chart-bar"></i> Statistiche</h2>
           <div class="captured-container">
             <div class="captured-box">
-              <h3><i class="fas fa-trophy"></i> Bianco ha catturato</h3>
+              <h3><i class="fas fa-trophy"></i> Bianco (G<span id="white-player">1</span>) ha catturato</h3>
               <div id="white-captured" class="captured-pieces"></div>
             </div>
             <div class="captured-box">
-              <h3><i class="fas fa-trophy"></i> Nero ha catturato</h3>
+              <h3><i class="fas fa-trophy"></i> Nero (G<span id="black-player">2</span>) ha catturato</h3>
               <div id="black-captured" class="captured-pieces"></div>
             </div>
           </div>
@@ -88,12 +88,16 @@
             <h3><i class="fas fa-gamepad"></i> Partite</h3>
             <div class="stats-box">
               <p>
-                <i class="fas fa-chess-king white-icon"></i> Bianco:
-                <span id="white-wins">0</span>
+                <i class="fas fa-user"></i> Giocatore 1:
+                <span id="player1-wins">0</span>
               </p>
               <p>
-                <i class="fas fa-chess-king black-icon"></i> Nero:
-                <span id="black-wins">0</span>
+                <i class="fas fa-user"></i> Giocatore 2:
+                <span id="player2-wins">0</span>
+              </p>
+              <p>
+                <i class="fas fa-handshake"></i> Patte:
+                <span id="draws-count">0</span>
               </p>
               <p>
                 <i class="fas fa-hashtag"></i> Partita #<span id="game-count"
@@ -188,6 +192,10 @@
             <h3><i class="fas fa-random"></i> Mosse Speciali</h3>
             <ul>
               <li>
+                <strong>En passant</strong>: Un pedone che avanza di due caselle può
+                essere catturato subito da un pedone avversario affiancato.
+              </li>
+              <li>
                 <strong>Arrocco</strong>: Mossa speciale che coinvolge il re e
                 una torre, permettendo di mettere il re al sicuro.
               </li>
@@ -210,10 +218,6 @@
                 <strong>Stallo</strong>: Il giocatore non ha mosse legali ma il
                 suo re non è sotto scacco.
               </li>
-              <li>
-                <strong>Cattura del Re</strong>: In questa versione del gioco, è
-                possibile catturare direttamente il re avversario.
-              </li>
             </ul>
           </div>
 
@@ -228,7 +232,10 @@
                 <strong>Muovi</strong>: Clicca su una casella evidenziata per
                 muovere il pezzo selezionato.
               </li>
-              <li><strong>Nuova Partita</strong>: Inizia una nuova partita.</li>
+              <li>
+                <strong>Nuova Partita</strong>: Inizia una nuova partita e i
+                giocatori si scambiano i colori. Il Bianco muove sempre per primo.
+              </li>
               <li><strong>Reset</strong>: Reimposta la partita corrente.</li>
               <li>
                 <strong>Reset Statistiche</strong>: Azzera tutte le statistiche
