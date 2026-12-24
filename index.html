@@ -346,7 +346,7 @@
           <div class="toolbar" id="toolbar">
             <div class="toolbar__head">
               <p class="toolbar__label">
-                <i class="fas fa-layer-group"></i> Categorie principali
+                <i class="fas fa-layer-group"></i> Cerca e filtra
                 <small id="selectedInfo">tutte</small>
               </p>
               <span class="toolbar__tools">
@@ -364,12 +364,25 @@
                 </button>
               </span>
             </div>
+            <label class="find-label" for="catalogSearch">Cerca un progetto</label>
+            <label class="tool-search proj-find" for="catalogSearch">
+              <i class="fas fa-magnifying-glass"></i>
+              <input
+                type="search"
+                id="catalogSearch"
+                placeholder="Scrivi il nome di un progetto… es. tombola, meteo"
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Cerca progetto"
+              />
+            </label>
+            <label class="find-label" for="catFilter">Oppure scegli una categoria</label>
             <label class="tool-search cat-find" for="catFilter">
               <i class="fas fa-filter"></i>
               <input
                 type="search"
                 id="catFilter"
-                placeholder="Trova una categoria… es. giochi"
+                placeholder="Filtra l'elenco delle categorie… es. giochi"
                 autocomplete="off"
                 spellcheck="false"
               />
@@ -408,17 +421,6 @@
                 <i class="fas fa-globe"></i> Esterni <small></small>
               </button>
             </div>
-            <label class="tool-search" for="catalogSearch">
-              <i class="fas fa-magnifying-glass"></i>
-              <input
-                type="search"
-                id="catalogSearch"
-                placeholder="Cerca nelle categorie selezionate…"
-                autocomplete="off"
-                spellcheck="false"
-                aria-label="Cerca progetto"
-              />
-            </label>
           </div>
 
           <div class="recent" id="recentBlock" hidden>

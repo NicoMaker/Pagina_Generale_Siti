@@ -686,3 +686,42 @@ p {
     --container: 1320px;
   }
 }
+
+/* Card progetto: stella e link in una riga in alto, mai sopra il testo */
+.proj-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "tile . actions" "body body body";
+  align-content: start;
+  align-items: center;
+  gap: 12px;
+}
+.proj-card .tile { grid-area: tile; }
+.proj-card__actions { grid-area: actions; margin-right: 26px; }
+.proj-card__arrow {
+  grid-area: actions;
+  justify-self: end;
+  pointer-events: none;
+}
+.proj-card__link { grid-area: body; align-self: start; }
+.proj-card__meta { align-items: flex-start; flex-direction: column; gap: 6px; }
+
+/* Ricerca: prima il progetto (grande), poi le categorie */
+.find-label {
+  justify-self: start;
+  margin: 0 0 -8px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.toolbar > .tool-search.proj-find {
+  grid-column: 1 / -1;
+  height: 58px;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+.proj-find input { font-size: 16px; }
+.proj-find i { color: var(--accent); font-size: 18px; }
+.toolbar .source { grid-column: 1 / -1; justify-self: start; }
+@media (max-width: 760px) {
+  .toolbar .source { justify-self: stretch; }
+}

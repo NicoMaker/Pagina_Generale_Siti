@@ -157,7 +157,7 @@ export function createCatalog({ categories, projects, byId }) {
       : state.fav
         ? `${counts.size} categorie`
         : "tutte le categorie";
-    searchInput.placeholder = `Cerca ${state.fav ? "nei preferiti di" : "in"} ${scope}…`;
+    searchInput.placeholder = `Scrivi il nome di un progetto… cerca ${state.fav ? "nei preferiti di" : "in"} ${scope}`;
   }
 
   function filterChips() {
