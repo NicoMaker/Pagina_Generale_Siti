@@ -136,8 +136,9 @@ document.addEventListener("DOMContentLoaded", () => {
     updateCapturedPieces();
     updateStats();
 
-    // Abilita il pulsante di reset
+    // Partita in corso: Reset attivo, Nuova Partita disattivata
     resetBtn.disabled = false;
+    newGameBtn.disabled = true;
 
     // Rimuovi eventuali classi di animazione dalla scacchiera
     chessboard.classList.remove("victory-effect", "checkmate");
@@ -1186,6 +1187,7 @@ document.addEventListener("DOMContentLoaded", () => {
     gameStatus.textContent = `Scacco matto! Vince ${getPlayerLabel(winner)}`;
     chessboard.classList.add("victory-effect", "checkmate");
     resetBtn.disabled = true;
+    newGameBtn.disabled = false;
 
     victoryTimeout = setTimeout(() => {
       showVictoryOverlay(
@@ -1205,6 +1207,7 @@ document.addEventListener("DOMContentLoaded", () => {
     gameStatus.textContent = "Patta per stallo!";
     gameStatus.classList.add("end-message");
     resetBtn.disabled = true;
+    newGameBtn.disabled = false;
 
     victoryTimeout = setTimeout(() => {
       showVictoryOverlay("Patta!", "La partita finisce per stallo.", "white");
@@ -1253,6 +1256,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Inizia una nuova partita (i giocatori si scambiano i colori)
   function newGame() {
+    if (!gameOver) return;
     gameNumber++;
     resetGame();
   }
