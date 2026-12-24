@@ -349,10 +349,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Rimuovi l'evidenziazione delle mosse valide
     document.querySelectorAll(".valid-move").forEach((square) => {
-      square.classList.remove(
-        "valid-move",
-        "can-give-check",
-      );
+      square.classList.remove("valid-move", "can-give-check");
     });
 
     selectedPiece = null;
