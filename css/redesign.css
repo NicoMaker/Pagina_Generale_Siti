@@ -696,15 +696,27 @@ p {
   align-items: center;
   gap: 12px;
 }
-.proj-card .tile { grid-area: tile; }
-.proj-card__actions { grid-area: actions; margin-right: 26px; }
+.proj-card .tile {
+  grid-area: tile;
+}
+.proj-card__actions {
+  grid-area: actions;
+  margin-right: 26px;
+}
 .proj-card__arrow {
   grid-area: actions;
   justify-self: end;
   pointer-events: none;
 }
-.proj-card__link { grid-area: body; align-self: start; }
-.proj-card__meta { align-items: flex-start; flex-direction: column; gap: 6px; }
+.proj-card__link {
+  grid-area: body;
+  align-self: start;
+}
+.proj-card__meta {
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 6px;
+}
 
 /* Ricerca: prima il progetto (grande), poi le categorie */
 .find-label {
@@ -719,9 +731,19 @@ p {
   border: 2px solid var(--accent);
   box-shadow: 0 0 0 4px var(--accent-soft);
 }
-.proj-find input { font-size: 16px; }
-.proj-find i { color: var(--accent); font-size: 18px; }
-.toolbar .source { grid-column: 1 / -1; justify-self: start; }
+.proj-find input {
+  font-size: 16px;
+}
+.proj-find i {
+  color: var(--accent);
+  font-size: 18px;
+}
+.toolbar .source {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
 @media (max-width: 760px) {
-  .toolbar .source { justify-self: stretch; }
+  .toolbar .source {
+    justify-self: stretch;
+  }
 }

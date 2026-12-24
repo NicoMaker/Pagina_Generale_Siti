@@ -54,7 +54,9 @@ export async function loadCatalog() {
           icon,
           hue,
           // si cerca nel nome, nella categoria e nel percorso della cartella
-          search: normalize(`${p.name} ${name} ${p.link.replace(/[_/-]+/g, " ")}`),
+          search: normalize(
+            `${p.name} ${name} ${p.link.replace(/[_/-]+/g, " ")}`,
+          ),
         }))
         .sort((a, b) => collator.compare(a.name, b.name));
 

@@ -513,6 +513,20 @@
 }
 
 /* Ricerca: spiegazione e percorso del progetto */
-.search-help { margin: 4px 0 12px; font-size: .85rem; opacity: .75; }
-.proj-card__where { display: block; margin-top: 4px; font-size: .8rem; line-height: 1.4; overflow-wrap: anywhere; }
-.proj-group__where { margin: -4px 0 12px; font-size: .85rem; overflow-wrap: anywhere; }
+.search-help {
+  margin: 4px 0 12px;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+.proj-card__where {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.proj-group__where {
+  margin: -4px 0 12px;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
