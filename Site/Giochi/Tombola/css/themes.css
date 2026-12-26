@@ -543,3 +543,30 @@
 .number-tag {
   display: none;
 }
+
+/* Tabellone come quello vero: sempre 2 colonne x 3 righe, anche su PC */
+.tombola-board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, 2vw, 20px);
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+}
+.tombola-board .loading { grid-column: 1 / -1; }
+.tombola-board .sub-table {
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  padding: clamp(4px, 1.5vw, 16px);
+}
+.tombola-board .sub-table table {
+  table-layout: fixed;
+  border-spacing: clamp(2px, 0.8vw, 8px);
+}
+.tombola-board .sub-table td {
+  width: auto;
+  height: auto;
+  aspect-ratio: 1;
+  font-size: clamp(0.75rem, 2.8vw, 1.5rem);
+}
