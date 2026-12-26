@@ -552,7 +552,9 @@
   width: 100%;
   margin-inline: auto;
 }
-.tombola-board .loading { grid-column: 1 / -1; }
+.tombola-board .loading {
+  grid-column: 1 / -1;
+}
 .tombola-board .sub-table {
   width: auto;
   max-width: none;
@@ -572,8 +574,14 @@
 
 /* PC: le due colonne riempiono tutta la riga */
 @media (min-width: 769px) {
-  body.game-page .game-container { width: 100%; max-width: none; }
-  .tombola-board { max-width: none; align-self: stretch; }
+  body.game-page .game-container {
+    width: 100%;
+    max-width: none;
+  }
+  .tombola-board {
+    max-width: none;
+    align-self: stretch;
+  }
   .tombola-board .sub-table td {
     aspect-ratio: auto;
     height: clamp(44px, 7vh, 76px);
