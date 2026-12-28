@@ -73,9 +73,7 @@ export function initExport({ projects, byId }, catalog) {
     const items = chosen().filter((p) => storage.isFavorite(p.id) !== on);
     items.forEach((p) => storage.toggleFavorite(p.id));
     catalog.refresh();
-    toast(
-      `${items.length} ${on ? "aggiunti ai" : "rimossi dai"} preferiti`,
-    );
+    toast(`${items.length} ${on ? "aggiunti ai" : "rimossi dai"} preferiti`);
   }
 
   bar.addEventListener("click", (e) => {
@@ -86,7 +84,8 @@ export function initExport({ projects, byId }, catalog) {
       // "tutti" = quelli visibili (rispetta categorie e ricerca)
       view.querySelectorAll(".proj-card").forEach((card) => {
         const box = card.querySelector(".export-check");
-        if (action === "all") selected.add(card.querySelector("[data-fav]").dataset.fav);
+        if (action === "all")
+          selected.add(card.querySelector("[data-fav]").dataset.fav);
         box.checked = action === "all";
       });
       updateBar();
