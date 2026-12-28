@@ -144,7 +144,9 @@ export function createCatalog({ categories, projects, byId }) {
 
     const allPicked = state.cats.size === categories.length;
     clearBtn.hidden = !(state.cats.size || state.fav || state.src !== "all");
-    selectAllBtn.hidden = allPicked;
+    selectAllBtn.hidden =
+      allPicked ||
+      (state.fav && [...counts.keys()].every((k) => state.cats.has(k)));
     selectedInfo.textContent = allPicked
       ? "tutte selezionate"
       : state.cats.size
@@ -328,17 +330,56 @@ export function createCatalog({ categories, projects, byId }) {
   }
 
   // ---------- Vista principale ----------
+  // Preferiti: si scelgono le categorie direttamente qui, una o più
+  function favHead(scope, tokens) {
+    const found = pool().filter((p) =>
+      tokens.every((t) => p.search.includes(t)),
+    );
+    const count = (k) => found.filter((p) => p.catKey === k).length;
+    // categorie con preferiti, più quelle già scelte (anche se vuote)
+    const list = categories.filter((c) => count(c.key) || state.cats.has(c.key));
+    const max = Math.max(1, ...list.map((c) => count(c.key)));
+    const tag = (attr, hue, icon, name, n, pressed, share) =>
+      `<button type="button" class="cat-tag" ${attr} aria-pressed="${pressed}" style="--h:${hue}; --p:${share}%"><span class="cat-tag__icon"><i class="fas ${icon}" aria-hidden="true"></i></span><span class="cat-tag__name">${escapeHtml(name)}</span><small>${n}</small></button>`;
+    const tags =
+      tag("data-all", 170, "fa-grip", "Tutte", found.length, !state.cats.size, 100) +
+      list
+        .map((c) =>
+          tag(
+            `data-pick="${escapeHtml(c.key)}"`,
+            c.hue,
+            state.cats.has(c.key) ? "fa-check" : c.icon,
+            c.name,
+            count(c.key),
+            state.cats.has(c.key),
+            Math.round((count(c.key) / max) * 100),
+          ),
+        )
+        .join("");
+    const picked = state.cats.size
+      ? ` in ${state.cats.size} ${state.cats.size === 1 ? "categoria scelta" : "categorie scelte"}`
+      : "";
+    return `
+      <div class="cat-head" style="--h:170">
+        <span class="tile"><i class="fas fa-star"></i></span>
+        <div class="cat-head__text">
+          <h3>I tuoi preferiti</h3>
+          <p>${scope.length} ${scope.length === 1 ? "progetto" : "progetti"}${picked}</p>
+        </div>
+        <button type="button" class="btn btn--ghost" data-favtoggle>
+          <i class="fas fa-arrow-left"></i> Esci dai preferiti
+        </button>
+        <div class="cat-head__tags" role="group" aria-label="Categorie dei preferiti">${tags}</div>
+      </div>`;
+  }
+
   function selectionHead(scope) {
     const keys = state.cats.size
       ? [...state.cats]
       : [...new Set(scope.map((p) => p.catKey))];
     const first = state.cats.size === 1 ? catByKey.get(keys[0]) : null;
-    const title = state.fav
-      ? "I tuoi preferiti"
-      : first
-        ? first.name
-        : `${keys.length} categorie`;
-    const icon = state.fav ? "fa-star" : first ? first.icon : "fa-layer-group";
+    const title = first ? first.name : `${keys.length} categorie`;
+    const icon = first ? first.icon : "fa-layer-group";
     const max = Math.max(
       1,
       ...keys.map((k) => scope.filter((p) => p.catKey === k).length),
@@ -351,7 +392,7 @@ export function createCatalog({ categories, projects, byId }) {
         return `<button type="button" class="cat-tag" data-goto="grp-${escapeHtml(c.key)}" style="--h:${c.hue}; --p:${share}%" title="Vai a ${escapeHtml(c.name)}"><span class="cat-tag__icon"><i class="fas ${c.icon}" aria-hidden="true"></i></span><span class="cat-tag__name">${escapeHtml(c.name)}</span><small>${n}</small></button>`;
       })
       .join("");
-    const hasSelection = state.cats.size > 0 || state.fav;
+    const hasSelection = state.cats.size > 0;
     return `
       <div class="cat-head" style="--h:${first ? first.hue : 170}">
         <span class="tile"><i class="fas ${icon}"></i></span>
@@ -383,7 +424,7 @@ export function createCatalog({ categories, projects, byId }) {
     let status = "";
 
     // Sempre divisi per categoria: con "Tutte" una sezione per ogni categoria
-    const head = selectionHead(scope);
+    const head = state.fav ? favHead(scope, tokens) : selectionHead(scope);
     html = head + groupedProjects(scope, tokens, state.fav || nCats > 1);
     if (tokens.length)
       status = `${scope.length} ${scope.length === 1 ? "risultato" : "risultati"} per “${state.query.trim()}” in ${cats}`;
@@ -394,7 +435,15 @@ export function createCatalog({ categories, projects, byId }) {
     emptyText.textContent = state.fav
       ? "Nessun preferito qui: tocca la stella su un progetto per salvarlo, oppure cambia le categorie scelte."
       : "Prova con un'altra parola o aggiungi altre categorie.";
-    viewEl.innerHTML = scope.length ? html : "";
+    // nei preferiti la scelta delle categorie resta anche senza risultati
+    const focusedPick = viewEl.contains(document.activeElement)
+      ? document.activeElement.dataset.pick
+      : undefined;
+    viewEl.innerHTML = scope.length ? html : state.fav ? head : "";
+    if (focusedPick)
+      viewEl
+        .querySelector(`[data-pick="${CSS.escape(focusedPick)}"]`)
+        ?.focus({ preventScroll: true });
     emptyEl.hidden = scope.length > 0;
     statusEl.textContent = status;
     helpEl.textContent = tokens.length
@@ -421,6 +470,12 @@ export function createCatalog({ categories, projects, byId }) {
       document
         .getElementById(goto.dataset.goto)
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    // categorie dentro i preferiti
+    const pick = e.target.closest("[data-pick]");
+    if (pick) {
+      api.toggleCategory(pick.dataset.pick);
       return;
     }
     // chip categoria: seleziona / deseleziona (anche piu' di una)
@@ -579,7 +634,11 @@ export function createCatalog({ categories, projects, byId }) {
     },
     // seleziona tutte le categorie in un colpo solo
     selectAll() {
-      state.cats = new Set(categories.map((c) => c.key));
+      state.cats = new Set(
+        state.fav
+          ? pool().map((p) => p.catKey)
+          : categories.map((c) => c.key),
+      );
       render();
     },
     // seleziona/deseleziona tutte (usato dal bottone nella home)
