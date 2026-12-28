@@ -393,9 +393,10 @@ export function createCatalog({ categories, projects, byId }) {
 
   function selectionHead(scope, searching) {
     // durante la ricerca contano solo le categorie che hanno risultati
-    const keys = state.cats.size && !searching
-      ? [...state.cats]
-      : [...new Set(scope.map((p) => p.catKey))];
+    const keys =
+      state.cats.size && !searching
+        ? [...state.cats]
+        : [...new Set(scope.map((p) => p.catKey))];
     // con una sola categoria rimasta (scelta o per via della ricerca) si mostra il suo nome
     const first = keys.length === 1 ? catByKey.get(keys[0]) : null;
     const title = first ? first.name : `${keys.length} categorie`;
@@ -444,13 +445,16 @@ export function createCatalog({ categories, projects, byId }) {
     let status = "";
 
     // Sempre divisi per categoria: con "Tutte" una sezione per ogni categoria
-    const head = state.fav ? favHead(scope, tokens) : selectionHead(scope, tokens.length > 0);
+    const head = state.fav
+      ? favHead(scope, tokens)
+      : selectionHead(scope, tokens.length > 0);
     html = head + groupedProjects(scope, tokens, state.fav || nCats > 1);
     if (tokens.length)
       status = `${scope.length} ${scope.length === 1 ? "risultato" : "risultati"} per “${state.query.trim()}” in ${cats}`;
     else if (state.fav)
       status = `${scope.length} ${scope.length === 1 ? "preferito" : "preferiti"} · ${cats}`;
-    else status = `${scope.length} ${scope.length === 1 ? "progetto" : "progetti"} · ${cats}`;
+    else
+      status = `${scope.length} ${scope.length === 1 ? "progetto" : "progetti"} · ${cats}`;
 
     emptyText.textContent = state.fav
       ? "Nessun preferito qui: tocca la stella su un progetto per salvarlo, oppure cambia le categorie scelte."
