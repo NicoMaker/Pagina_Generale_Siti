@@ -640,6 +640,7 @@ export function createCatalog({ categories, projects, byId }) {
 
   // ---------- API ----------
   const api = {
+    refresh: render,
     // seleziona UNA sola categoria (o "fav" per i preferiti)
     setCategory(cat, { scroll = false } = {}) {
       if (cat === FAV) {
