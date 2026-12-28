@@ -332,6 +332,12 @@ export function createCatalog({ categories, projects, byId }) {
   }
 
   // ---------- Vista principale ----------
+  // "1 progetto in 1 categoria", "5 progetti in 3 categorie"
+  function countLabel(list) {
+    const n = new Set(list.map((p) => p.catKey)).size;
+    return `${list.length} ${list.length === 1 ? "progetto" : "progetti"} in ${n} ${n === 1 ? "categoria" : "categorie"}`;
+  }
+
   // Preferiti: si scelgono le categorie direttamente qui, una o più
   function favHead(scope, tokens) {
     const found = pool().filter((p) =>
@@ -369,14 +375,14 @@ export function createCatalog({ categories, projects, byId }) {
         )
         .join("");
     const picked = state.cats.size
-      ? ` in ${state.cats.size} ${state.cats.size === 1 ? "categoria scelta" : "categorie scelte"}`
+      ? ` · ${state.cats.size} ${state.cats.size === 1 ? "categoria scelta" : "categorie scelte"}`
       : "";
     return `
       <div class="cat-head" style="--h:170">
         <span class="tile"><i class="fas fa-star"></i></span>
         <div class="cat-head__text">
           <h3>I tuoi preferiti</h3>
-          <p>${scope.length} ${scope.length === 1 ? "progetto" : "progetti"}${picked}</p>
+          <p>${countLabel(scope)}${picked}</p>
         </div>
         <button type="button" class="btn btn--ghost" data-favtoggle>
           <i class="fas fa-arrow-left"></i> Esci dai preferiti
@@ -385,8 +391,9 @@ export function createCatalog({ categories, projects, byId }) {
       </div>`;
   }
 
-  function selectionHead(scope) {
-    const keys = state.cats.size
+  function selectionHead(scope, searching) {
+    // durante la ricerca contano solo le categorie che hanno risultati
+    const keys = state.cats.size && !searching
       ? [...state.cats]
       : [...new Set(scope.map((p) => p.catKey))];
     // con una sola categoria rimasta (scelta o per via della ricerca) si mostra il suo nome
@@ -411,7 +418,7 @@ export function createCatalog({ categories, projects, byId }) {
         <span class="tile"><i class="fas ${icon}"></i></span>
         <div class="cat-head__text">
           <h3>${escapeHtml(title)}</h3>
-          <p>${scope.length} ${scope.length === 1 ? "progetto" : "progetti"}</p>
+          <p>${countLabel(scope)}</p>
         </div>
         ${
           hasSelection
@@ -437,13 +444,13 @@ export function createCatalog({ categories, projects, byId }) {
     let status = "";
 
     // Sempre divisi per categoria: con "Tutte" una sezione per ogni categoria
-    const head = state.fav ? favHead(scope, tokens) : selectionHead(scope);
+    const head = state.fav ? favHead(scope, tokens) : selectionHead(scope, tokens.length > 0);
     html = head + groupedProjects(scope, tokens, state.fav || nCats > 1);
     if (tokens.length)
       status = `${scope.length} ${scope.length === 1 ? "risultato" : "risultati"} per “${state.query.trim()}” in ${cats}`;
     else if (state.fav)
       status = `${scope.length} ${scope.length === 1 ? "preferito" : "preferiti"} · ${cats}`;
-    else status = `${scope.length} progetti · ${cats}`;
+    else status = `${scope.length} ${scope.length === 1 ? "progetto" : "progetti"} · ${cats}`;
 
     emptyText.textContent = state.fav
       ? "Nessun preferito qui: tocca la stella su un progetto per salvarlo, oppure cambia le categorie scelte."
