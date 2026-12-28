@@ -10,6 +10,7 @@ import { initSearch } from "./search.js";
 import { initHero } from "./hero.js";
 import { storage } from "./storage.js";
 import { initEffects } from "./effects.js";
+import { initExport } from "./export.js";
 
 initTheme();
 const header = initHeader();
@@ -42,6 +43,7 @@ try {
   window.__catalog = catalog;
   initSearch(catalog);
   initHero(data, catalog);
+  initExport(data, catalog);
 } catch (error) {
   console.error("Errore nel caricamento dei progetti:", error);
   const view = document.getElementById("catalogView");
