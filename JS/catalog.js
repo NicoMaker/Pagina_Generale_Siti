@@ -157,7 +157,9 @@ export function createCatalog({ categories, projects, byId }) {
     const scope = names.length
       ? names.join(", ")
       : state.fav
-        ? `${counts.size} categorie`
+        ? counts.size === 1
+          ? catByKey.get([...counts.keys()][0]).name
+          : `${counts.size} categorie`
         : "tutte le categorie";
     searchInput.placeholder = `Scrivi il nome di un progetto… cerca ${state.fav ? "nei preferiti di" : "in"} ${scope}`;
   }
@@ -387,7 +389,8 @@ export function createCatalog({ categories, projects, byId }) {
     const keys = state.cats.size
       ? [...state.cats]
       : [...new Set(scope.map((p) => p.catKey))];
-    const first = state.cats.size === 1 ? catByKey.get(keys[0]) : null;
+    // con una sola categoria rimasta (scelta o per via della ricerca) si mostra il suo nome
+    const first = keys.length === 1 ? catByKey.get(keys[0]) : null;
     const title = first ? first.name : `${keys.length} categorie`;
     const icon = first ? first.icon : "fa-layer-group";
     const max = Math.max(
