@@ -337,12 +337,22 @@ export function createCatalog({ categories, projects, byId }) {
     );
     const count = (k) => found.filter((p) => p.catKey === k).length;
     // categorie con preferiti, più quelle già scelte (anche se vuote)
-    const list = categories.filter((c) => count(c.key) || state.cats.has(c.key));
+    const list = categories.filter(
+      (c) => count(c.key) || state.cats.has(c.key),
+    );
     const max = Math.max(1, ...list.map((c) => count(c.key)));
     const tag = (attr, hue, icon, name, n, pressed, share) =>
       `<button type="button" class="cat-tag" ${attr} aria-pressed="${pressed}" style="--h:${hue}; --p:${share}%"><span class="cat-tag__icon"><i class="fas ${icon}" aria-hidden="true"></i></span><span class="cat-tag__name">${escapeHtml(name)}</span><small>${n}</small></button>`;
     const tags =
-      tag("data-all", 170, "fa-grip", "Tutte", found.length, !state.cats.size, 100) +
+      tag(
+        "data-all",
+        170,
+        "fa-grip",
+        "Tutte",
+        found.length,
+        !state.cats.size,
+        100,
+      ) +
       list
         .map((c) =>
           tag(
@@ -635,9 +645,7 @@ export function createCatalog({ categories, projects, byId }) {
     // seleziona tutte le categorie in un colpo solo
     selectAll() {
       state.cats = new Set(
-        state.fav
-          ? pool().map((p) => p.catKey)
-          : categories.map((c) => c.key),
+        state.fav ? pool().map((p) => p.catKey) : categories.map((c) => c.key),
       );
       render();
     },
