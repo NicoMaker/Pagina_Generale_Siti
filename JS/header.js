@@ -73,7 +73,7 @@ export function initHeader() {
   });
   // passando al layout desktop il menu mobile non deve restare aperto
   window
-    .matchMedia("(min-width: 901px)")
+    .matchMedia("(min-width: 1001px)")
     .addEventListener(
       "change",
       (e) => e.matches && closeMenu({ instant: true }),
